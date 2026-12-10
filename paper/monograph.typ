@@ -5,7 +5,7 @@
   subtitle: "An Empirical Falsification Map Across 22 Construction Groups, Hardened Sub-2.4 KB Rank-Metric KEMs, and Verified 320-Byte Isogeny Engineering",
   running-title: "Beyond Lattice Monoculture at NIST Category 5",
   author: "Chaitanya Mishra  ·  Aditya Singh Bhandari (Mony)",
-  affiliation: "Chony",
+  affiliation: "Chony Inc",
   email: "chaitanya@chony.si",
   collab: "Built with Tow, Fusion, and Dork",
   date: "December 2026",

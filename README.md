@@ -5,6 +5,13 @@
 </p>
 
 <p align="center">
+  <a href="https://chony.si">
+    <img src="logo/chony-badge.png" alt="Chony Inc" height="24" align="absmiddle" />
+  </a>
+  &nbsp;A research by <a href="https://chony.si"><strong>Chony Inc</strong></a>
+</p>
+
+<p align="center">
   <strong>Category 5 Post-Quantum Cryptography Beyond Lattices</strong><br/>
   <a href="https://encryption.red">Website</a> &middot;
   <a href="https://encryption.red/monograph.pdf">Monograph (PDF)</a> &middot;

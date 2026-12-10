@@ -4,6 +4,13 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="https://chony.si">
+    <img src="logo/chony-badge.png" alt="Chony Inc" height="22" align="absmiddle" />
+  </a>
+  &nbsp;A research by <a href="https://chony.si"><strong>Chony Inc</strong></a>
+</p>
+
 # AVX-512 IFMA 8-Way 4D Theta Engine for MIKE-V (320 B Category 5 < 10 ms)
 
 > Part of the unified [`chai1any/encryption`](https://github.com/chai1any/encryption) monorepo &middot; [encryption.red](https://encryption.red) &middot; [Monograph PDF](https://encryption.red/monograph.pdf)

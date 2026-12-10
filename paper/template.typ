@@ -84,48 +84,48 @@
 
   // Title block
   align(center)[
-    #image("../logo/encryption-red.svg", width: 2.35in)
+    #image("../logo/encryption-red.svg", width: 2.25in)
   ]
-  v(0.65em)
+  v(0.35em)
   line(length: 100%, stroke: 2.0pt + black)
-  v(0.55em)
+  v(0.42em)
   align(center)[
     #set par(justify: false, leading: 0.42em)
-    #text(size: 15.2pt, weight: "bold", hyphenate: false)[#title]
+    #text(size: 15.0pt, weight: "bold", hyphenate: false)[#title]
     #if subtitle != none {
-      v(0.32em)
-      text(size: 9.9pt, fill: luma(60))[#subtitle]
+      v(0.28em)
+      text(size: 9.8pt, fill: luma(60))[#subtitle]
     }
   ]
-  v(0.48em)
+  v(0.38em)
   line(length: 100%, stroke: 0.75pt + black)
-  v(0.72em)
+  v(0.48em)
 
   align(center)[
-    #set par(justify: false, leading: 0.48em)
+    #set par(justify: false, leading: 0.46em)
     #text(size: 10.3pt, weight: "bold")[#author] \
-    #v(0.15em)
-    #text(size: 9.3pt)[#affiliation] · #text(size: 8.8pt, font: "DejaVu Sans Mono")[#email] \
-    #v(0.22em)
+    #v(0.16em)
+    #box(baseline: 22%, image("../logo/chony.png", height: 13.5pt)) #h(3pt) #text(size: 9.3pt)[A research by *#affiliation*] · #text(size: 8.8pt, font: "DejaVu Sans Mono")[#email] \
+    #v(0.16em)
     #text(size: 8.3pt, style: "italic", fill: luma(70))[#collab] \
     #if artifacts != none {
-      v(0.18em)
+      v(0.14em)
       text(size: 8.1pt, fill: luma(85))[#date · #artifacts]
     }
   ]
 
-  v(0.85em)
+  v(0.55em)
 
   // Indented Abstract (fits cleanly on page 1)
   pad(x: 0.3in)[
     #align(center)[#text(size: 10.2pt, weight: "bold")[Abstract]]
-    #v(0.2em)
-    #set text(size: 9.1pt)
-    #set par(leading: 0.54em, spacing: 0.65em)
+    #v(0.15em)
+    #set text(size: 9.0pt)
+    #set par(leading: 0.52em, spacing: 0.58em)
     #abstract
   ]
 
-  v(0.85em)
+  v(0.75em)
   body
 }
 
