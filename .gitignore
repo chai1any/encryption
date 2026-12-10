@@ -1,0 +1,15 @@
+build/
+results/
+*.o
+*.a
+*.bin
+*.stress
+*.san
+audit/ct/pctrace
+audit/ct/static-*.txt
+paper/pages/
+paper/*.png
+paper/figs/*.png
+__pycache__/
+*.pyc
+.DS_Store

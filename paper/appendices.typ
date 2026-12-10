@@ -1,0 +1,86 @@
+#import "template.typ": *
+
+#set heading(numbering: "A.1")
+#counter(heading).update(0)
+
+= Reproducibility Manifest and Public Artifact Index
+
+All shipped implementations are dual-licensed (`MIT OR Apache-2.0`) and bundled in the unified `encryption` repository (with `cobalt769` maintained separately). Hardware requirements: x86-64 Linux with `VPCLMULQDQ` for `rr-ilrpc` and `AVX-512 IFMA` (`avx512ifma`) for `mike-avx512-ifma` (tested on AMD EPYC 9B45 Zen 5, GCC 14.2, OpenSSL 3.5.9, Python 3.13). Note: archival Round 1--9 falsification scripts, the Koszul sweep, and the Round 5 variable-time `(97,89)` decoder are recorded in our research archive and are not bundled inside the compact C library repositories below.
+
+#figure(
+  placement: none,
+  booktabs(
+    columns: (1.42in, 1.50in, 1fr),
+    align: (left, left, left),
+    text-size: 7.2pt,
+    header: ([Repository / Artifact], [Public Link], [Exact Verification Commands]),
+    rows: (
+      ([*`rr-ilrpc`* (Breakthrough I)], [#link("https://github.com/chai1any/rr-ilrpc")[`github.com/chai1any/rr-ilrpc`]], [`make all && make test && make san` \ `./build/test_rr83 bench 500` \ `./build/test_rr103 bench 500` \ `./build/test_rr{83,103} timing KIND 100000` (`KIND=0..3`) \ `./build/live_tls_kex_bench 200`]),
+      ([*`mike-avx512-ifma`* (Breakthrough II)], [#link("https://github.com/chai1any/mike-avx512-ifma")[`github.com/chai1any/mike-avx512-ifma`]], [`python3 audit/bounds.py` (`74/74` checks) \ `./src/run.sh` (upstream MIKE required) \ `./audit/run_audit.sh` (stress/static/PC; exchange helper separate)]),
+      ([`cobalt769` (Separate Lattice Work)], [#link("https://github.com/chai1any/cobalt769")[`github.com/chai1any/cobalt769`] \ #link("https://cobalt769.org")[`cobalt769.org`]], [`cargo test --release --manifest-path cobalt769-rs/Cargo.toml`]),
+    ),
+  ),
+  caption: [Public repositories and exact CLI verification commands matching shipped Makefiles and scripts.],
+) <tab:artifacts>
+
+= Consolidated Verification Evidence Ledger
+
+@tab:verification compiles every verification check across our shipped binaries and archival research campaigns, explicitly stating which binary or parameter set each row tested.
+
+#figure(
+  placement: none,
+  booktabs(
+    columns: (0.85in, 1.75in, 0.85in, 1fr),
+    align: (left, left, right, left),
+    text-size: 7.3pt,
+    header: ([Artifact], [Verification Gate & Scope], [Sample], [Observed Outcome]),
+    rows: (
+      ([`rr83` (shipped)], [Fresh-key round trips (ephemeral DFR check)], [180,000,000], [`9` implicit rejections ($2^(-24.25)$, model $2^(-24.6)$)]),
+      ([`RR-ILRPC` (R5)], [Natural fresh-key campaign (`64M` `(97,83)`, `4M` `(97,89)`, `0.8M` 7 sets; VT $delta<=4$)], [68,800,000], [0 failures, 0 wrong keys]),
+      ([`RR-ILRPC` (R5)], [Forced-defect & structured strata (`(97,89)` VT)], [426,200], [0 failures (`120k` $delta=1..3$, `50k` $delta=4$, `200` $delta=5$, `16.2k` str.)]),
+      ([`RR-ILRPC` (R5)], [Ideal Support-Minors Koszul sweep], [45,072 mats], [`44,856` checked, `216` skipped; `52/52` sampled ranks; `(7,4,3)` counterexample]),
+      ([`RR-ILRPC` (R5)], [Standard vs. support-rounded SM control], [14,952 pairs], [`14,216` identical (control `14,256/14,952`)]),
+      ([`rr83`/`rr103`], [Shipped `make test` (`2k/200/200`) & extended (`10k/1k/1k`) + `make san`], [24,000 ext.], [100% pass; 0 ASan/UBSan findings]),
+      ([`rr83`/`rr103`], [Full `Decaps` `dudect` (4 classes $times$ 2 profiles, 64-input pool)], [800,000], [All max-crop Welch $|t| <= 3.32$ (repair class `103-89`)]),
+      ([`rr83`/`rr103`], [Live loopback TCP + AES-256-GCM (pub. / rerun)], [200/profile], [`320.3`/`325.8` vs. `251.1` µs (rerun: `275.1`/`320.7` vs. `191.7`)]),
+      ([`MIKE IFMA`], [Mechanized interval-bound audit (`audit/bounds.py`, 613 lines)], [74 checks], [`74/74` PASS (57-bit accum. peak, $< 2p$ closure)]),
+      ([`MIKE IFMA`], [Extreme stress (`Fast`/`Rig` Release & ASan+UBSan)], [1,649,224], [`611,710` / `612,902` Rel. + `211,710` / `212,902` San.: 0 fails]),
+      ([`MIKE IFMA`], [Bit-exact exchanges (`ref == broadwell == ifma`)], [128 exch.], [`64/64` Fast-V + `64/64` Rigorous-V (`152,760` R5 / `611,040` R6 ckpts)]),
+      ([`MIKE IFMA`], [Static `objdump` (`vec_fp2_mul` + chain) & Fast-V Weil-chain PC trace], [52,967,611 insns], [`0` `div`/indirect; identical chain PC & gather-index hashes]),
+      ([`MIKE` (R3)], [Steinitz freeness sanity check (`2026/3096`)], [4,800 ideals], [`4,800/4,800` free across 12 toy primes (`12 x 400`)]),
+    ),
+  ),
+  caption: [Consolidated verification evidence ledger distinguishing shipped binaries from archival research campaigns.],
+) <tab:verification>
+
+= Representative Quantitative Ledger of Rounds 7--9 Falsification
+
+@tab:r79_ledger distinguishes serialized full-width `PK + CT` wires from per-key sizes, projected moduli encodings, and actual fixed-gauge attack inputs across Rounds 7--9.
+
+#figure(
+  placement: none,
+  booktabs(
+    columns: (1.28in, 0.96in, 1.48in, 1fr),
+    align: (left, left, left, left),
+    text-size: 7.2pt,
+    header: ([Experiment (Round)], [Size & Encoding Type], [Tested / Claimed Property], [Measured Live Public Attack]),
+    rows: (
+      ([Ore 3-factor poly (R7B)], [96 + 32 B (wire)], [Formal deg $2^(378)$, non-commuting], [256 $FF_2$-basis queries recover `32/32` seeds]),
+      ([Plane Cremona (R7B)], [224 + 65 B (wire)], [Birational quadratic over 256-bit $FF_p$], [16 pairs interpolate (`35/35`); 34-pair i.i.d. bound]),
+      ([Spatial Cremona (R7B)], [192 + 96 B (wire)], [Quartic inverse in $PP^3$], [35 pairs recover `32/32` fresh seeds]),
+      ([Formal group, $h=3,4$ (R8A)], [250 / 248 B (per law)], [Non-comm. $cal(O)_(D_(1\/h))$ endomorphisms], [Triangular Artin--Schreier (`72`--`266` s, up to aut.)]),
+      ([Wild char-2 chain (R8A)], [238 + 32 B (7-step)], [1,024-step chain, $log_2 deg = 30","801$], [Backward search lists seed `6/6` (`489.6k` nodes, `684.3` preim.)]),
+      ([Genus-3 / $FF_p$ (R8A)], [192 B (per key est.)], [Non-commutative $M_3 (QQ(sqrt(-p)))$], [Mass $h|L(-2,chi)|\/96$ (31 primes); split walk $p\/20$]),
+      ([Const.-hom. surgery (R8B)], [64 + 80 B (wire)], [Unknot Hopf chain, constant $H_1$], [Slam-dunk continued-fraction collapse (`131/131`)]),
+      ([Filling sep. twists (R8B)], [137 + 238 B (wire)], [Pseudo-Anosov, trivial $H_1$ & $tau_1 = 0$], [1 intersection exposes marking + 256 shortenings (`11/11`)]),
+      ([Fiber CA (R8B)], [192 + 48 B (wire)], [$3.66 times 10^(23)$ ambient lifts (wire 1)], [64-state DP (`45,056` edges; `35k`--`47k`/8 keys); SAT unique]),
+      ([Disguised group (R8B)], [66 + 242 B (wire)], [No pivots, violates $C'(1\/6)$ (piece 24)], [2 cyclic reductions + `16,807`-map search (`64/64`)]),
+      ([Mumford $g=2, 3$ (R9A)], [183--366 B (mod. est.); 366--854 B (input)], [Non-abelian Schottky $Gamma <= "PGL"_2 (QQ_p)$], [Fixed-gauge nodal tangents + $p$-adic Newton (`0.02`--`244` s)]),
+      ([Yang--Baxter (R9A)], [160 B (5-site proj.)], [Commuting nonlinear transfer maps], [Toy Lax Jacobian DLP (`0.01`--`0.4` s); Shor at full size]),
+      ([Crossing circuit (R9B)], [240 + 49 B (wire)], [$K_(128)$ minor, deg 255, `CaDiCaL` `UNKNOWN` (250k)], [24 alphabet matchings strip congruence (`60/60`)]),
+      ([2D YB rectangle (R9B)], [43 + 136 B (wire)], [3,843 interior vertices over $FF_p$], [64 boundary probes (`76/76`) + matrix pencil (`4/4` keys)]),
+      ([Diffraction grating (R9B)], [122 + 80 B (wire)], [$> 2^(594)$ compatible secret phase maps], [Rank-64 Chebyshev interp. (`76/76`, rank 63 unique `76/76`)]),
+    ),
+  ),
+  caption: [Representative quantitative ledger of Rounds 7--9 live cryptanalytic breaks with explicit encoding types.],
+) <tab:r79_ledger>
