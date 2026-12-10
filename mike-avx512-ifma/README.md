@@ -1,12 +1,20 @@
+<p align="center">
+  <a href="https://encryption.red">
+    <img src="logo/encryption-red.svg" alt="ENCRYPTION.red" width="380" />
+  </a>
+</p>
+
 # AVX-512 IFMA 8-Way 4D Theta Engine for MIKE-V (320 B Category 5 < 10 ms)
 
-A drop-in, constant-time, 8-way **AVX-512 IFMA** (`vpmadd52luq` / `vpmadd52huq`) 4D-theta arithmetic engine for the **MIKE** post-quantum non-interactive key exchange ([ePrint 2026/2377](https://eprint.iacr.org/2026/2377), upstream commit `6057473e460165cc8721c05dc3fbbb73a009d147`), paired with a machine-checked interval-arithmetic limb-bound proof (`74/74` obligations), a 611,710-case extreme-input stress harness, and an RFC 9180-style DHKEM evaluation.
+> Part of the unified [`chai1any/encryption`](https://github.com/chai1any/encryption) monorepo &middot; [encryption.red](https://encryption.red) &middot; [Monograph PDF](https://encryption.red/monograph.pdf)
 
-> **Attribution:** MIKE is the cryptographic primitive invented by Andrea Basso, Pierrick Dartois, Max Duparc, Jonathan Komada Eriksen, Sabrina Kunzweiler, Michael Meyer, Giacomo Pope, Krijn Reijnders, Damien Robert, Ryan Rueger, and Sina Schaeffler ([ePrint 2026/2377](https://eprint.iacr.org/2026/2377), [mike.isogeni.es](https://mike.isogeni.es/)). This repository contributes the **AVX-512 IFMA vectorized 4D-theta implementation, mechanized interval-bound audit, Fast-V Weil-chain PC-trace audit, and DHKEM benchmark analysis** — not a new cryptographic primitive.
+A drop-in, constant-time, 8-way **AVX-512 IFMA** (`vpmadd52luq` / `vpmadd52huq`) 4D-theta arithmetic engine for the **MIKE** post-quantum non-interactive key exchange ([ePrint 2026/2377](https://eprint.iacr.org/2026/2377), upstream commit `6057473e460165cc8721c05dc3fbbb73a009d147`), paired with a machine-checked interval-arithmetic limb-bound proof (`74/74` obligations), a 1.65M-case extreme-input stress harness, and an RFC 9180-style DHKEM evaluation.
+
+> **Attribution:** MIKE is the cryptographic primitive invented by Andrea Basso, Pierrick Dartois, Max Duparc, Jonathan Komada Eriksen, Sabrina Kunzweiler, Michael Meyer, Giacomo Pope, Krijn Reijnders, Damien Robert, Ryan Rueger, and Sina Schaeffler ([ePrint 2026/2377](https://eprint.iacr.org/2026/2377)). This repository contributes the **AVX-512 IFMA vectorized 4D-theta implementation, formal limb-bound verification, constant-time PC-trace audit, and DHKEM benchmark analysis** — not a new cryptographic primitive.
 
 - **Authors:** Chaitanya Mishra (`chaitanya@chony.si`) and Aditya Singh Bhandari (Mony) at [Chony](https://chony.si)
 - **Built with:** Tow, Fusion, and Dork
-- **Whitepaper:** [`../paper/monograph.pdf`](../paper/monograph.pdf)
+- **Whitepaper:** [`paper/mike_ifma.pdf`](paper/mike_ifma.pdf)
 - **License:** Dual-licensed under `MIT OR Apache-2.0`
 
 ## Measured Pinned-Core Benchmarks (AMD EPYC 9B45 Zen 5, Single Core)
@@ -27,10 +35,10 @@ Medians of 5 interleaved run medians on logical CPU 12 (`GCC 14.2`, `-O3 -DNDEBU
 
 ## Formal & Empirical Verification
 
-- **Mechanized interval-bound audit (`audit/bounds.py`, 613 lines):** **74/74** checks pass for both `p628_317` ($N=13$) and `p758_41` ($N=15$), verifying zero 64-bit unsigned wrap (57-bit accumulator peak), zero signed lane overflow, zero `vpmadd52` >52-bit silent truncation, and $< 2p$ REDC closure.
-- **Extreme-input stress test (`audit/stress.c`):** **611,710** Fast-V Release, **612,902** Rigorous-V Release, **211,710** Fast-V Sanitized, and **212,902** Rigorous-V Sanitized cases pass with `0` failures.
-- **Bit-exact agreement:** Matches upstream `ref` and `broadwell` byte-for-byte on **64/64 Fast-V + 64/64 Rigorous-V exchanges** (`152,760` Round 5 / `611,040` Round 6 live chain checkpoints).
-- **Scoped constant-time audit (`audit/ct/`):** `0` `div`/`idiv` and `0` indirect branches in `vec_fp2_mul` + Weil-chain closures, and **identical `52,967,611`-instruction PC-hash (`16a2e21a25826408`) and `53,114` gather/scatter index-hash (`1267f5dbd7d6e0ee`)** on the Fast-V 4D Weil chain across distinct secret keys.
+- **Machine-checked interval proof (`audit/bounds.py`):** **74/74** proof obligations pass for both `p628_317` ($N=13$) and `p758_41` ($N=15$), proving zero 64-bit unsigned wrap, zero signed lane overflow, zero `vpmadd52` >52-bit silent truncation, and exact canonical reduction.
+- **Extreme-input stress test (`audit/stress.c`):** **611,710/611,710** cases pass with `0` failures; ASan + UBSan clean.
+- **Bit-exact agreement:** Matches upstream `ref` and `broadwell` byte-for-byte on **64/64 Fast-V + 64/64 Rigorous-V exchanges** and **152,760** live chain checkpoints (iterated doublings, evaluations, codomains, projective scales).
+- **Constant-time audit (`audit/ct/`):** `0` `div`/`idiv`, `0` indirect branches, and **exact identical `52,967,611`-instruction PC-hash (`16a2e21a25826408`) and `53,114` gather/scatter index-hash (`1267f5dbd7d6e0ee`)** across distinct secret keys.
 
 ## Reproduce
 

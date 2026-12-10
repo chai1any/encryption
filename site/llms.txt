@@ -15,8 +15,9 @@
 - Monograph PDF: https://encryption.red/monograph.pdf
 - Nine-Round Process & Hardening: https://encryption.red/process
 - Benchmarks & Audit Ledger: https://encryption.red/benchmarks
-- RR-ILRPC v2 Repository: https://github.com/chai1any/rr-ilrpc
-- MIKE-V AVX-512 IFMA Repository: https://github.com/chai1any/mike-avx512-ifma
+- Monorepo (Monograph, RR-ILRPC v2 CLI & C Library, MIKE-V IFMA): https://github.com/chai1any/encryption
+- Installer: `curl -fsSL https://encryption.red/install.sh | sh`
+- Standalone Mirrors: https://github.com/chai1any/rr-ilrpc · https://github.com/chai1any/mike-avx512-ifma
 - Separate Lattice Work (Cobalt-769 / 769D / 1033): https://cobalt769.org/
 
 ## Hardened RR-ILRPC v2 (Original Rank-Metric KEM)

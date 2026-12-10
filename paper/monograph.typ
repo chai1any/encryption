@@ -9,7 +9,7 @@
   email: "chaitanya@chony.si",
   collab: "Built with Tow, Fusion, and Dork",
   date: "December 2026",
-  artifacts: [Portal: #link("https://encryption.red")[`encryption.red`] · Code: #link("https://github.com/chai1any/rr-ilrpc")[`rr-ilrpc`] · #link("https://github.com/chai1any/mike-avx512-ifma")[`mike-avx512-ifma`] · Prior Lattice Work: #link("https://cobalt769.org")[`cobalt769.org`]],
+  artifacts: [Portal: #link("https://encryption.red")[`encryption.red`] · Monorepo: #link("https://github.com/chai1any/encryption")[`chai1any/encryption`] · Prior Lattice Work: #link("https://cobalt769.org")[`cobalt769.org`]],
   abstract: [
     NIST Category 5 post-quantum key encapsulation is dominated by cyclotomic Module-LWE (`ML-KEM-1024`, $3","136$ bytes PK+CT). After reducing lattice wire overhead by $22.5\%$--$23.5\%$ in the standalone *Cobalt* monograph (`Cobalt-1033`, $2","431$ bytes), we ran a nine-round experimental search asking: (i) how compact can an original, sub-millisecond, non-lattice Category 5 KEM become once its failure rate and key derivation are hardened, and (ii) can any original trapdoor outside the MIKE rank-2 Hermitian module-action paradigm (`320`--`384` bytes) fit below $500$ bytes?
 

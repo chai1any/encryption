@@ -80,7 +80,7 @@
           <a href="/monograph.pdf">Monograph</a>
           <a href="/benchmarks">Benchmarks</a>
           <a href="/process">Process</a>
-          <a href="https://github.com/chai1any/rr-ilrpc">GitHub</a>
+          <a href="https://github.com/chai1any/encryption">GitHub</a>
           <a href="https://chony.si">Chony</a>
         </span>
       </nav>
@@ -155,7 +155,7 @@
         <figcaption><b>Category 5 wire size (PK + CT).</b> *MIKE-V timings are bare DH ops (Fast-V FO decaps is 15.38 ms); MIKE is upstream's primitive accelerated by our drop-in IFMA engine. RR-ILRPC v2 timings include full FO re-encryption and implicit rejection on pinned AMD EPYC 9B45 core 39.</figcaption>
       </figure>
 
-      <pre><code>git clone https://github.com/chai1any/rr-ilrpc &amp;&amp; cd rr-ilrpc &amp;&amp; tests/run_all.sh</code></pre>
+      <pre><code>curl -fsSL https://encryption.red/install.sh | sh</code></pre>
 
       <p>
         <mark>These are new research protocols, not NIST standards. We invite the cryptography
@@ -166,7 +166,7 @@
       <ul class="plain">
         <li><b>Read:</b> <a href="/monograph.pdf">Full technical monograph (PDF)</a> &middot; <a href="/process">Nine rounds &amp; hardening story</a> (every failure, the v1&rarr;v2 fixes, and the Three-Way Vice).</li>
         <li><b>Benchmarks &amp; proofs:</b> <a href="/benchmarks">Pinned EPYC 9B45 timings, 11&times;10M-sample <code>dudect</code>, Koszul worst-case theorem, and MIKE-V IFMA audit</a>.</li>
-        <li><b>Code:</b> <a href="https://github.com/chai1any/rr-ilrpc">github.com/chai1any/rr-ilrpc</a> (v2 C library, AVX-512 VPCLMULQDQ) &middot; <a href="https://github.com/chai1any/mike-avx512-ifma">github.com/chai1any/mike-avx512-ifma</a> (drop-in 8-way IFMA kernel &amp; audit). Dual-licensed <code>MIT OR Apache-2.0</code>.</li>
+        <li><b>Monorepo &amp; CLI:</b> <a href="https://github.com/chai1any/encryption">github.com/chai1any/encryption</a> (monograph, <code>rr-ilrpc</code> CLI &amp; C library, <code>mike-avx512-ifma</code> engine) &middot; <a href="/install.sh">install.sh</a>. Dual-licensed <code>MIT OR Apache-2.0</code>.</li>
         <li><b>Prior lattice work:</b> <a href="https://cobalt769.org">cobalt769.org</a> (Cobalt-769 / 769D / 1033 over Artin&ndash;Schreier inert prime fields).</li>
         <li><b>Authors:</b> Chaitanya Mishra (<a href="mailto:chaitanya@chony.si">chaitanya@chony.si</a>) and Aditya Singh Bhandari (Mony) at <a href="https://chony.si">Chony</a>, with Tow, Fusion, and Dork.</li>
       </ul>

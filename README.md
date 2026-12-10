@@ -1,45 +1,70 @@
-# encryption
+<p align="center">
+  <a href="https://encryption.red">
+    <img src="logo/encryption-red.svg" alt="ENCRYPTION.red" width="420" />
+  </a>
+</p>
 
-**Beyond Lattice Monoculture at NIST Category 5: A Nine-Round Systematic Search, Support-Rounded Ideal-LRPC (`RR-ILRPC`), and Sub-10 ms AVX-512 IFMA 4D-Theta Isogenies (`MIKE-V`)**
+<p align="center">
+  <strong>Category 5 Post-Quantum Cryptography Beyond Lattices</strong><br/>
+  <a href="https://encryption.red">Website</a> &middot;
+  <a href="https://encryption.red/monograph.pdf">Monograph (PDF)</a> &middot;
+  <a href="https://encryption.red/benchmarks">Benchmarks</a> &middot;
+  <a href="https://encryption.red/process">9-Round Process</a> &middot;
+  <a href="https://cobalt769.org">Cobalt-769 (prior lattice work)</a>
+</p>
 
-Authors: **Chaitanya Mishra** (`chaitanya@chony.si`) and **Aditya Singh Bhandari (Mony)** — [Chony](https://chony.si) · Project domain: [`encryption.red`](https://encryption.red)
-*Built with Tow, Fusion, and Dork.*
+---
 
-> Standalone lattice prior work (**Cobalt-769 / Cobalt-769D / Cobalt-1033**) remains separate at [`chai1any/cobalt769`](https://github.com/chai1any/cobalt769) and [`https://cobalt769.org`](https://cobalt769.org).
+**Authors:** Chaitanya Mishra (`chaitanya@chony.si`) and Aditya Singh Bhandari (Mony) at [Chony](https://chony.si), built with Tow, Fusion, and Dork.
+**License:** dual-licensed `MIT OR Apache-2.0`.
 
-## Repository Layout
+> Standalone lattice prior work (**Cobalt-769 / 769D / 1033**) lives in its own repository at [`chai1any/cobalt769`](https://github.com/chai1any/cobalt769) / [`cobalt769.org`](https://cobalt769.org).
 
-- **`paper/`** — Combined MIT-style technical monograph (`monograph.pdf`, Typst sources, verified IEEE bibliography, and vector SVG figure scripts `generate_diagrams.py` & `generate_plots.py`) documenting:
-  - The complete **9-round iterative falsification map** across **22 construction groups** and the **Three-Way Vice** empirical taxonomy.
-  - **Breakthrough I (`RR-ILRPC`):** Support-Rounded Ideal-LRPC + the **Ideal-Code Support-Minors Koszul Kernel** analysis (`45,072` matrices, `52/52` sampled generic-position $\mathbb{F}_2$ ranks, plus an explicit $(7,4,3)$ counterexample to universal vanishing).
-  - **Breakthrough II (`MIKE-V` AVX-512 IFMA):** Drop-in 8-way AVX-512 IFMA 4D-theta engine with sparse Montgomery REDC for upstream MIKE (`ePrint 2026/2377`), backed by a `74/74` mechanized interval-bound audit (`audit/bounds.py`) and scoped Fast-V Weil-chain constant-time PC-trace audit.
-- **`rr-ilrpc/`** — Standalone, constant-time VPCLMULQDQ C library (`RR-ILRPC-83-89` ephemeral-only at `1,765 B` / `237.3 µs` exchange, measured DFR `9/180,000,000 ≈ 2^-24.25`; `RR-ILRPC-103-89` static CT-1 at `2,189 B` / `281.7 µs` exchange, modeled $P[\delta \ge 2] = 2^{-64.6}$), `800k`-sample `dudect` harness (`|t| <= 3.32`), and live loopback TCP + AES-256-GCM benchmark vs OpenSSL 3.5.9 `ML-KEM-1024`.
-- **`mike-avx512-ifma/`** — Drop-in 8-way AVX-512 IFMA 4D-theta engine (`FastMIKE-V` `320 B` at `9.05 ms` DH Encaps / `6.36 ms` DH Decaps per op; `RigorousMIKE-V` `384 B` at `21.76 / 14.20 ms` on Zen 5 EPYC 9B45), `audit/bounds.py` (`74/74` checks), `611,710+` extreme stress harness, static `objdump` auditor, and Fast-V Weil-chain PC-trace verifier. *(Upstream MIKE primitive by Andrea Basso, Pierrick Dartois, Max Duparc, Jonathan Komada Eriksen, Sabrina Kunzweiler, Michael Meyer, Giacomo Pope, Krijn Reijnders, Damien Robert, Ryan Rueger, and Sina Schaeffler, `ePrint 2026/2377`, commit `6057473e`.)*
+## Install the `rr-ilrpc` CLI (Linux x86-64, AVX-512 + VPCLMULQDQ)
+
+```sh
+curl -fsSL https://encryption.red/install.sh | sh
+```
+
+Installs `~/.local/bin/rr-ilrpc`, `librr_ilrpc.a`, `librr_ilrpc.so`, and `rr_ilrpc.h` (verified against `SHA256SUMS.txt`, or pass `--from-source` to compile natively):
+
+```sh
+rr-ilrpc keygen -o alice.sk                      # RR-ILRPC-103-97 (2,395 B) by default
+rr-ilrpc encrypt -r alice.sk.pub -i msg.txt -o msg.enc
+rr-ilrpc decrypt -k alice.sk -i msg.enc -o msg.out
+rr-ilrpc selftest
+rr-ilrpc bench 500
+```
 
 ## Category 5 Headline Numbers (Pinned AMD EPYC 9B45)
 
-| Scheme | Family | PK (B) | CT (B) | Wire (B) | vs. ML-KEM-1024 | Native Decaps | Scope / Status |
-|---|---|---:|---:|---:|---:|---:|---|
-| `ML-KEM-1024` | Module-LWE | 1,568 | 1,568 | 3,136 | baseline | `48.2 µs` | NIST FIPS 203 (OpenSSL 3.5.9, CPU 39) |
-| `Cobalt-1033` | NTRU-LWR | 1,293 | 1,138 | 2,431 | `−22.5%` | `79.1 µs` | Separate repo (CPU 12) |
-| **`RR-ILRPC-103-89`** | **Rank-Metric** | **1,146** | **1,043** | **2,189** | **`−30.2%`** | **`158.2 µs`** | **CT-FO, modeled $P[\delta \ge 2] = 2^{-64.6}$** |
-| **`RR-ILRPC-83-89`** | **Rank-Metric** | **924** | **841** | **1,765** | **`−43.7%`** | **`152.9 µs`** | **Ephemeral CT-FO, DFR $\approx 2^{-24.25}$** |
-| **`RigorousMIKE-V` (IFMA)** | **4D Isogeny** | **192** | **192** | **384** | **`−87.8%`** | **`14.20 ms`** | **IFMA DH (FO `35.88 ms`, `416 B`; pre-`1486`)** |
-| **`FastMIKE-V` (IFMA)** | **4D Isogeny** | **160** | **160** | **320** | **`−89.8%`** | **`6.36 ms`** | **IFMA DH (FO `15.38 ms`, `352 B`; pre-`1486`)** |
+| Scheme | Family | PK + CT | vs ML-KEM-1024 | Enc / Dec | Notes |
+|---|---|---:|---:|---:|---|
+| **`FastMIKE-V` + IFMA\*** | 4D Isogeny | **320 B** | **−89.8%** | **9.05 / 6.36 ms** | Upstream MIKE-V + our 8-way AVX-512 IFMA (`4.42×` hot chain) |
+| **`RigorousMIKE-V` + IFMA\*** | 4D Isogeny | **384 B** | **−87.8%** | **21.76 / 14.20 ms** | Upstream MIKE-V + our 8-way IFMA (`3.10×` vs Broadwell) |
+| **`RR-ILRPC-97-89` (v2)** | Rank-Metric | **2,063 B** | **−34.2%** | **12.3 / 98.6 µs** | Ephemeral CT-2, modeled $\mathrm{DFR} \le 2^{-72.00}$, `297.15 b` RD |
+| **`RR-ILRPC-103-97` (v2)** | Rank-Metric | **2,395 B** | **−23.6%** | **13.7 / 270.9 µs** | Static-key CT-3, modeled $\mathrm{DFR} \le 2^{-135.73}$, `312.47 b` RD |
+| `Cobalt-1033` (prior) | NTRU-LWR | 2,431 B | −22.5% | 64.0 / 79.1 µs | Separate repo (`cobalt769.org`) |
+| `ML-KEM-1024` (OpenSSL 3.5.10) | Module-LWE | 3,136 B | baseline | 50.4 / 45.3 µs | NIST FIPS 203 baseline on same pinned core 39 |
 
-## Quick Verification
+*\*MIKE-V timings are bare DH ops (Fast-V FO decaps is `15.38 ms`); MIKE is upstream's primitive (`ePrint 2026/2377`) accelerated by our drop-in IFMA engine.*
+
+## Monorepo Layout
+
+- **`rr-ilrpc/`** — Standalone constant-time AVX-512 VPCLMULQDQ C library, `rr-ilrpc` CLI (`tools/rr_ilrpc_cli.c`), and verification suite (`550,000` planted defect trials with `0` wrong peels, `2,000,000` natural exchanges, `40,000` malformed CTs, GCC 14 + clang 19 ASan/UBSan, identical PC-traces across 10 input classes, `11 × 10,000,000`-sample fresh-input `dudect` with `max |t| <= 3.41`, and pinned-core + live TCP+GCM + 64-thread benchmarks).
+- **`mike-avx512-ifma/`** — Drop-in 8-way AVX-512 IFMA 4D-theta engine (`src/ifma.c`) with sparse Montgomery REDC (`13×` fewer REDC ops), `74/74` mechanized interval-bound audit (`audit/bounds.py`), `1.65M`-case field stress harness, `128/128` bit-exact exchange checks, and `52.97M`-instruction Fast-V Weil-chain PC-trace audit.
+- **`paper/`** — Combined technical monograph (`monograph.pdf`), Typst sources, IEEE bibliography, and vector SVG figure generators (`generate_diagrams.py`, `generate_plots.py`).
+- **`site/`** — Static site deployed at [`https://encryption.red`](https://encryption.red) via Cloudflare CLI 1.0 (`cf deploy`), including `install.sh` and verified release tarballs.
+- **`logo/`** — `ENCRYPTION.red` vector and raster brand assets.
+
+## Build & Verify from Source
 
 ```sh
-# 1. RR-ILRPC constant-time library, sanitizers, and live TCP+GCM benchmark (VPCLMULQDQ)
-make -C rr-ilrpc all && make -C rr-ilrpc test && make -C rr-ilrpc san
-
-# 2. MIKE-V AVX-512 IFMA mechanized 74/74 interval-bound audit
-python3 mike-avx512-ifma/audit/bounds.py
-
-# 3. Compile combined monograph PDF
-typst compile --root paper paper/monograph.typ paper/monograph.pdf
+make cli          # build rr-ilrpc CLI + librr_ilrpc.{a,so}
+make test         # run RR-ILRPC v2 test suite + KATs + MIKE-V 74/74 limb-bound proof
+make paper        # compile paper/monograph.pdf via Typst
 ```
 
-## License
+## Status & Caveats
 
-Dual-licensed under `MIT OR Apache-2.0` (see `LICENSE-MIT` and `LICENSE-APACHE`).
+These are new research artifacts, not NIST standards, and have not been externally peer-reviewed. RR-ILRPC's modeled DFRs assume perfect repair through depth (`0 / 110,000` per stratum bounds conditional failure `< 2.7e-5` at 95% CI); `dudect` covers Zen 5 + GCC 14; MIKE-V's concrete security under July 2026 heuristic $p^{1/3}$ isogeny solvers (`ePrint 2026/1486`) remains open. Community cryptanalysis and code audits are actively invited.

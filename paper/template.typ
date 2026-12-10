@@ -80,9 +80,13 @@
     pad(x: 0.08in, it)
   }
 
-  show link: it => text(fill: rgb("#1a4d8f"), it)
+  show link: it => text(fill: rgb("#cc1414"), it)
 
   // Title block
+  align(center)[
+    #image("../logo/encryption-red.svg", width: 2.35in)
+  ]
+  v(0.65em)
   line(length: 100%, stroke: 2.0pt + black)
   v(0.55em)
   align(center)[
