@@ -5,7 +5,7 @@
 
 = Reproducibility Manifest and Public Artifact Index
 
-All shipped implementations are dual-licensed (`MIT OR Apache-2.0`) and bundled in the unified `encryption` repository (with `cobalt769` maintained separately). Hardware requirements: x86-64 Linux with `VPCLMULQDQ` for `rr-ilrpc` and `AVX-512 IFMA` (`avx512ifma`) for `mike-avx512-ifma` (tested on AMD EPYC 9B45 Zen 5, GCC 14.2, OpenSSL 3.5.9, Python 3.13). Note: archival Round 1--9 falsification scripts, the Koszul sweep, and the Round 5 variable-time `(97,89)` decoder are recorded in our research archive and are not bundled inside the compact C library repositories below.
+All shipped implementations are dual-licensed (`MIT OR Apache-2.0`) and bundled in the unified `encryption` repository (with `cobalt769` maintained separately). Hardware requirements: x86-64 Linux with `VPCLMULQDQ` for `rr-ilrpc` and `AVX-512 IFMA` (`avx512ifma`) for `mike-avx512-ifma` (tested on AMD EPYC 9B45 Zen 5, GCC 14.2, clang 19.1.7 for sanitizers, OpenSSL 3.5.10, Python 3.13). `rr-ilrpc` v2 additionally requires AVX-512. Note: archival Round 1--9 falsification scripts, the Koszul sweep, the Round 5 variable-time `(97,89)` decoder, the Sprint 10A shortening and fill certificates, and the geometric-covering prototype are recorded in our research archive and are not bundled inside the compact C library repositories below.
 
 #figure(
   placement: none,
@@ -15,7 +15,7 @@ All shipped implementations are dual-licensed (`MIT OR Apache-2.0`) and bundled 
     text-size: 7.2pt,
     header: ([Repository / Artifact], [Public Link], [Exact Verification Commands]),
     rows: (
-      ([*`rr-ilrpc`* (Breakthrough I)], [#link("https://github.com/chai1any/rr-ilrpc")[`github.com/chai1any/rr-ilrpc`]], [`make all && make test && make san` \ `./build/test_rr83 bench 500` \ `./build/test_rr103 bench 500` \ `./build/test_rr{83,103} timing KIND 100000` (`KIND=0..3`) \ `./build/live_tls_kex_bench 200`]),
+      ([*`rr-ilrpc`* (Breakthrough I)], [#link("https://github.com/chai1any/rr-ilrpc")[`github.com/chai1any/rr-ilrpc`]], [`make && make test && make san` \ `tests/run_all.sh` (correctness campaign) \ `tests/audit_ct.sh 20` (static + trace equality) \ `tests/run_dudect.sh` (11 pairs, $10^7$ each) \ `tests/run_bench.sh` (latency, TCP+GCM, MT)]),
       ([*`mike-avx512-ifma`* (Breakthrough II)], [#link("https://github.com/chai1any/mike-avx512-ifma")[`github.com/chai1any/mike-avx512-ifma`]], [`python3 audit/bounds.py` (`74/74` checks) \ `./src/run.sh` (upstream MIKE required) \ `./audit/run_audit.sh` (stress/static/PC; exchange helper separate)]),
       ([`cobalt769` (Separate Lattice Work)], [#link("https://github.com/chai1any/cobalt769")[`github.com/chai1any/cobalt769`] \ #link("https://cobalt769.org")[`cobalt769.org`]], [`cargo test --release --manifest-path cobalt769-rs/Cargo.toml`]),
     ),
@@ -35,14 +35,18 @@ All shipped implementations are dual-licensed (`MIT OR Apache-2.0`) and bundled 
     text-size: 7.3pt,
     header: ([Artifact], [Verification Gate & Scope], [Sample], [Observed Outcome]),
     rows: (
-      ([`rr83` (shipped)], [Fresh-key round trips (ephemeral DFR check)], [180,000,000], [`9` implicit rejections ($2^(-24.25)$, model $2^(-24.6)$)]),
+      ([`RR v2` (10B)], [Planted defects, full `decaps` + 32-byte key compare (`103-97` $delta = 1..3$, `97-89` $delta = 1, 2$)], [550,000], [`550,000/550,000` correct; 0 out-of-space peels in 500k ground-truth trials]),
+      ([`RR v2` (10B)], [Natural unconditioned exchanges], [2,000,000], [`1,000,000/1,000,000` per profile, 0 wrong keys]),
+      ([`RR v2` (10B)], [Malformed CTs (8 kinds) vs. independent rejection hash; non-canonical PKs], [40,000 + 400], [All bit-exact implicit rejections; `400/400` PKs rejected]),
+      ([`RR v2` (10B)], [GCC 14 + clang 19 ASan+UBSan; KATs; static scan; `trace-pc` (10 classes)], [per toolchain], [0 reports; KATs `35c38188…` / `b2d20d3f…`; traces `29cc97b0d3410a5f` / `4775660c90d697dd`]),
+      ([`RR v2` (10B)], [Full `Decaps` `dudect`, 11 pairs, 262,144 fresh inputs per class], [110,000,000], [All max $|t|$ over 101 tests $<= 3.41$; 0 bad outputs]),
+      ([`RR v2` (10B)], [Pinned latency (7 runs) & live TCP + AES-256-GCM (7 $times$ 2,000)], [per profile], [Decaps `270.9` / `98.6` µs; RTT `434.9` / `228.4` vs. `189.2` µs (`ML-KEM-1024`)]),
+      ([Koszul (10A)], [Exact worst-case shortening & production fill bound], [1,452 maxima], [Certified; `0/2,520` fill cells reach 1; max `0.8800` at `(103,97)`]),
+      ([`rr83` (v1, retired)], [Fresh-key round trips (ephemeral DFR check)], [180,000,000], [`9` implicit rejections ($2^(-24.25)$, model $2^(-24.6)$)]),
       ([`RR-ILRPC` (R5)], [Natural fresh-key campaign (`64M` `(97,83)`, `4M` `(97,89)`, `0.8M` 7 sets; VT $delta<=4$)], [68,800,000], [0 failures, 0 wrong keys]),
       ([`RR-ILRPC` (R5)], [Forced-defect & structured strata (`(97,89)` VT)], [426,200], [0 failures (`120k` $delta=1..3$, `50k` $delta=4$, `200` $delta=5$, `16.2k` str.)]),
       ([`RR-ILRPC` (R5)], [Ideal Support-Minors Koszul sweep], [45,072 mats], [`44,856` checked, `216` skipped; `52/52` sampled ranks; `(7,4,3)` counterexample]),
       ([`RR-ILRPC` (R5)], [Standard vs. support-rounded SM control], [14,952 pairs], [`14,216` identical (control `14,256/14,952`)]),
-      ([`rr83`/`rr103`], [Shipped `make test` (`2k/200/200`) & extended (`10k/1k/1k`) + `make san`], [24,000 ext.], [100% pass; 0 ASan/UBSan findings]),
-      ([`rr83`/`rr103`], [Full `Decaps` `dudect` (4 classes $times$ 2 profiles, 64-input pool)], [800,000], [All max-crop Welch $|t| <= 3.32$ (repair class `103-89`)]),
-      ([`rr83`/`rr103`], [Live loopback TCP + AES-256-GCM (pub. / rerun)], [200/profile], [`320.3`/`325.8` vs. `251.1` µs (rerun: `275.1`/`320.7` vs. `191.7`)]),
       ([`MIKE IFMA`], [Mechanized interval-bound audit (`audit/bounds.py`, 613 lines)], [74 checks], [`74/74` PASS (57-bit accum. peak, $< 2p$ closure)]),
       ([`MIKE IFMA`], [Extreme stress (`Fast`/`Rig` Release & ASan+UBSan)], [1,649,224], [`611,710` / `612,902` Rel. + `211,710` / `212,902` San.: 0 fails]),
       ([`MIKE IFMA`], [Bit-exact exchanges (`ref == broadwell == ifma`)], [128 exch.], [`64/64` Fast-V + `64/64` Rigorous-V (`152,760` R5 / `611,040` R6 ckpts)]),

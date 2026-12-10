@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nine Rounds &amp; Hardening — ENCRYPTION.red</title>
+    <meta name="description" content="The plain-English story of our nine-round Category 5 post-quantum search across 22 families, the Three-Way Vice, why we retired RR-ILRPC v1 and built v2, and how we pushed MIKE-V under 10 ms." />
+    <meta name="author" content="Chaitanya Mishra, Aditya Singh Bhandari (Mony)" />
+    <link rel="canonical" href="https://encryption.red/process" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ENCRYPTION.red" />
+    <meta property="og:url" content="https://encryption.red/process" />
+    <meta property="og:title" content="Nine Rounds &amp; Hardening — ENCRYPTION.red" />
+    <meta property="og:description" content="How we falsified 22 Category 5 families, fixed RR-ILRPC v1 into v2 (CT-3 in 270.9 us, 10M dudect), and sped up MIKE-V 4.42x on AVX-512 IFMA." />
+    <meta property="og:image" content="https://encryption.red/og.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://encryption.red/og.png?v=2" />
+    <meta name="citation_title" content="Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic" />
+    <meta name="citation_pdf_url" content="https://encryption.red/monograph.pdf" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  </head>
+  <body>
+    <div id="page">
+      <nav id="menu">
+        <a class="home" href="/" aria-label="ENCRYPTION.red"><img src="/logo/encryption-red.svg" alt="ENCRYPTION.red" /></a>
+        <span>
+          <a href="/monograph.pdf">Monograph</a>
+          <a href="/benchmarks">Benchmarks</a>
+          <a href="/process">Process</a>
+          <a href="https://github.com/chai1any/rr-ilrpc">GitHub</a>
+          <a href="https://chony.si">Chony</a>
+        </span>
+      </nav>
+
+      <article>
+        <h1>Nine Rounds, One Vice, and Fixing Our Own Prototype</h1>
+        <p class="date">Chaitanya Mishra &amp; Aditya Singh Bhandari (Mony) &middot; Chony &middot; December 2026</p>
+
+        <p>
+          If you want formal theorems, exact rational DFR tables, and full citations, they are in
+          the <a href="/monograph.pdf">technical monograph (PDF)</a>. This page is the direct story
+          of what we tried after <a href="https://cobalt769.org">Cobalt-769</a>, what broke, why we
+          refused to ship our first version of <code>RR-ILRPC</code>, and how we actually fixed it.
+        </p>
+
+        <h2>1. The question after Cobalt</h2>
+
+        <p>
+          Cobalt-1033 got Category 5 lattices down to 2,431 B (&minus;22.5% vs <code>ML-KEM-1024</code>'s
+          3,136 B). We wanted to know two things: can a non-lattice KEM beat that cleanly at Category 5,
+          and is there any original post-quantum KEM at &le; 500 B besides isogenies?
+        </p>
+
+        <p>
+          Using our internal tooling (Tow, Fusion, and Dork), we ran nine adversarial rounds where
+          every proposal had to survive runnable breaks, exact cost estimators, and native code —
+          followed by a dedicated tenth hardening sprint when our own red-team audit tore holes in
+          our first rank-metric release.
+        </p>
+
+        <h2>2. Nine rounds across 22 families</h2>
+
+        <table>
+          <tr><th>Rounds</th><th>What we tried</th><th>Verdict</th></tr>
+          <tr><td>R1&ndash;R2</td><td>Sub-1.9 KB BCH/NTRU lattices; Artin&ndash;Schreier carry analysis</td><td>Falsified. Found a $2^{-49.21}$ weak carry-run key; tested lattice floor &approx; 2.1&ndash;2.45 KB.</td></tr>
+          <tr><td>R2&ndash;R3</td><td>13 planted CSPs (XOR-SAT, Goldreich, Feistel) &amp; 4 non-abelian word problems</td><td>All broken by public solvers in 0.4&ndash;17 ms.</td></tr>
+          <tr><td>R3&ndash;R6</td><td>Track A: Support-Rounded Ideal-LRPC (<code>RR-ILRPC</code>)</td><td><b>Breakthrough.</b> Cut CT size by $n\cdot r$ bits; caught Koszul ideal syzygies early.</td></tr>
+          <tr><td>R5&ndash;R6</td><td>Track B: <code>MIKE-V</code> freeness check &amp; 8-way AVX-512 IFMA engine</td><td><b>Breakthrough.</b> Steinitz/<code>2026/3096</code> leaks 0 bits; Sparse REDC cut REDC ops 13&times;, pushing Fast-V DH under 10 ms.</td></tr>
+          <tr><td>R7</td><td>Ore/Drinfeld/Anderson motives, Cremona maps, cubic towers, bare-curve EndRing, genus-2, 4D torus-lollipop</td><td>All broken or obstructed. Proved 34-pair i.i.d. Cremona prediction bound &ge; 18/35; 4D 640 B overlaps Oct 2026 prior art.</td></tr>
+          <tr><td>R8</td><td>Genus-3/$\mathbb{F}_p$, height $h\ge 3$ formal groups/Dieudonn&eacute;, wild char-2, 18 topology/automata/rewriting profiles</td><td>Genus-3 collapses to 192 B = MIKE via Eilenberg&ndash;Watts; 16 public breaks + 2 lossy across topology/automata.</td></tr>
+          <tr><td>R9</td><td>Supersingular K3/Prym, full-size $p$-adic Mumford/Schottky curves, cluster/Yang&ndash;Baxter/QRT, $K_{128}$ crossing circuit, 2D tensor rectangle, diffraction grating</td><td>All broken in full-width runnable attacks (212/212 trials on the 3 algebraic/combinatorial routes; full-size genus-2/3 Mumford recovered by $p$-adic Newton lift).</td></tr>
+        </table>
+
+        <h2>3. The Three-Way Vice</h2>
+
+        <p>
+          Round 9 crystallized why zero original non-MIKE &le; 500 B Category 5 KEMs survived across
+          22 families. Every compact candidate gets squeezed by one of three jaws:
+        </p>
+
+        <ol>
+          <li><b>Fast-forwardable dynamics collapse to algebraic groups.</b> Anything you can skip forward (Yang&ndash;Baxter, QRT, Somos, Tate curves, CSIDH, class groups) reduces to abelian translations — Shor (polynomial) or Kuperberg (subexponential).</li>
+          <li><b>Compact local/analytic presentations yield to local rigidity.</b> $p$-adic Mumford/Schottky curves, K3 periods, Cremona maps, crossing-alphabet partitions, 2D tensor pencils, and rewriting systems all expose their trapdoor to local algebraic or analytic extraction.</li>
+          <li><b>Global noise or non-commutative arithmetic hits a dimension floor or Eilenberg&ndash;Watts.</b> Lattices sit at &ge; 2.1 KB, rank-metric codes at 2.06&ndash;2.40 KB, Hamming codes at &ge; 10 KB, and higher-genus torsion-free Hermitian modules collapse right back to rank-2 <code>MIKE</code> (320&ndash;384 B).</li>
+        </ol>
+
+        <h2>4. Why we tore up RR-ILRPC v1 and built v2</h2>
+
+        <p>
+          Our first C release of <code>RR-ILRPC</code> (v1: <code>83-89</code> at 1,765 B and <code>103-89</code>
+          at 2,189 B) had real wire savings, but when we stopped and audited our own confidence in it,
+          four serious weaknesses stood out:
+        </p>
+
+        <ul>
+          <li><b>DFR was too weak for static keys.</b> <code>83-89</code> failed 9 out of 180,000,000 exchanges ($2^{-24.25}$) because the v1 decoder only repaired codimension-1 defects ($\delta \le 1$). Even <code>103-89</code> sat at $P[\delta \ge 2] = 2^{-64.6}$, plus $m=89$ had a closure-surplus floor at $2^{-72}$.</li>
+          <li><b>A 256-bit KDF choke point.</b> Our own audit caught that v1 hashed the chart secret through a 32-byte intermediate <code>seed</code> before the final key derivation — capping random-oracle IND distinguishing at $&lt; 2^{277}$ Boolean gates regardless of $(n, m)$.</li>
+          <li><b>Unproved adversarial Koszul shortening.</b> We had found an explicit counterexample at $(n,r,a)=(7,4,3)$ where guessing coordinates $\{0,1,5\}$ gave $\dim S'_4(3) = 7$ while $\{0,1,2\}$ gave $0$, and `+11` bits on <code>83-89</code> was thin.</li>
+          <li><b>Small-pool timing test.</b> v1's <code>dudect</code> hit $|t| = 3.32$ on a 64-input repair pool at 800k samples.</li>
+        </ul>
+
+        <p>
+          Instead of shipping excuses around those four flaws, we fixed every single one in Sprint 10:
+        </p>
+
+        <ul>
+          <li><b>Direct v2 KDF:</b> <code>key = SHAKE256(label ‖ "key" ‖ pkh ‖ tb ‖ ct)</code> directly from the full 712/648-bit chart secret <code>tb</code>, plus a 512-bit rejection secret <code>z</code>. Zero intermediate compression, zero extra wire bytes.</li>
+          <li><b>Higher-margin v2 profiles:</b> We retired <code>83-89</code> and <code>103-89</code> and moved to <code>RR-ILRPC-103-97</code> (2,395 B, &minus;23.6%, 312.47 b generic RD, $m=97 \implies p_S &lt; 2^{-136}$ with zero branches) and <code>RR-ILRPC-97-89</code> (2,063 B, &minus;34.2%, 297.15 b generic RD).</li>
+          <li><b>Rank-one peeling CT-3 / CT-2 (190&times; faster than geometric covering):</b> A complete 11,811-plane geometric covering decoder for $\delta \le 3$ took 52 ms. Instead, by restricting $F$ ($\dim 9$) to fixed 5-row and 7-row subsets, rank-nullity ($\dim E = 8 &gt; 7$) forces every bad functional to appear as a rank-one hit, while a constant-time 16-slot majority vote filters out isolated spurious hits. Peeling one bad functional per stage brings constant-time <code>CT-3</code> decapsulation down to <b>270.9 &micro;s</b> (and <code>CT-2</code> on <code>97-89</code> to <b>98.6 &micro;s</b> — faster than <code>CT-1</code>'s 157.8 &micro;s!).</li>
+          <li><b>Exact Koszul worst-case theorem:</b> We explained $\{0,1,5\}$ algebraically (exactly 7 singular Moore minors in one Frobenius orbit), certified all 1,452 exact worst-case maxima for $n\in\{5,7,11,13\}$, and proved a production upper bound $D(n,a,8)$ keeping <b>0 of 2,520</b> fill cells from reaching 1.0 across all adversarial subsets for $a\le 8, b\le 10$ (max 0.8800 at $(103,97)$). Even at the generic optimum $a=24$ with deliberately generous worst-case kernel credit, the optimistic SM endpoint stays at 284.42 b (&gt; $2^{272}$).</li>
+          <li><b>Real-scale testing:</b> 550,000 planted defect trials (0 wrong peels), 2,000,000 natural exchanges, 40,000 malformed ciphertexts, GCC 14 + clang 19 sanitizers, identical PC-traces across 10 input classes, and 11&times; 10,000,000-sample fresh-input <code>dudect</code> (262,144 samples per class, worst $|t| = 3.41$).</li>
+        </ul>
+
+        <h2>5. Pushing MIKE-V under 10 ms</h2>
+
+        <p>
+          On the isogeny track, upstream <code>MIKE-V</code> already achieves 320 B (Fast-V) and 384 B
+          (Rigorous-V) without torsion hints, and our freeness check showed Steinitz's
+          <code>2026/3096</code> ideal-class leak carries 0 bits against MIKE's setup. Its bottleneck
+          was speed (~18&ndash;52 ms on Broadwell).
+        </p>
+
+        <p>
+          A 4D theta point has 16 coordinates — exactly two 8-lane AVX-512 <code>__m512i</code>
+          registers in radix $2^{52}$. Because MIKE's primes have the sparse form
+          $p = \mathrm{TOP}\cdot 2^{52(N-1)} - 1$, every low limb is $2^{52}-1$ and $-p^{-1}\equiv 1\pmod{2^{52}}$,
+          so quotient digits are free and Sparse Montgomery REDC needs only $2N = 26$
+          <code>vpmadd52</code> instructions instead of $2N^2 = 338$ (<b>13&times; fewer REDC ops</b>).
+          That cut the hot 4D chain from 17.69 ms to 4.00 ms (<b>4.42&times;</b>), bringing Fast-V DH
+          decaps to <b>6.36 ms</b> and encaps to <b>9.05 ms</b>, with 74/74 machine-checked limb bounds,
+          1.65M exact-integer field stress tests, and 128/128 bit-exact exchanges.
+        </p>
+
+        <figure>
+          <div class="figbox">
+            <table class="bars">
+              <tr><td class="lbl">Fast-V Ref C</td><td class="barcell"><div class="track"><div class="seg-ml-pk" style="width:100%"></div></div></td><td class="num">29.08 ms</td></tr>
+              <tr><td class="lbl">Fast-V Broadwell</td><td class="barcell"><div class="track"><div class="seg-alt-pk" style="width:62.4%"></div></div></td><td class="num">18.14 ms</td></tr>
+              <tr><td class="lbl"><b>Fast-V IFMA</b></td><td class="barcell"><div class="track"><div class="seg-hot" style="width:21.9%"></div></div></td><td class="num"><b>6.36 ms (2.85&times;)</b></td></tr>
+              <tr><td class="lbl">Hot 4D chain BW</td><td class="barcell"><div class="track"><div class="seg-alt-pk" style="width:60.8%"></div></div></td><td class="num">17.69 ms</td></tr>
+              <tr><td class="lbl"><b>Hot 4D chain IFMA</b></td><td class="barcell"><div class="track"><div class="seg-hot" style="width:13.8%"></div></div></td><td class="num"><b>4.00 ms (4.42&times;)</b></td></tr>
+            </table>
+          </div>
+          <figcaption><b>MIKE-V Fast-V (320 B) DH decapsulation &amp; hot 4D chain on pinned AMD EPYC 9B45.</b> Speedups are relative to upstream Broadwell assembly.</figcaption>
+        </figure>
+
+        <footer>
+          <hr />
+          <p><a href="/">encryption.red</a> &middot; <a href="/monograph.pdf">Monograph PDF</a> &middot; <a href="/benchmarks">Benchmarks</a> &middot; <a href="https://github.com/chai1any/rr-ilrpc">rr-ilrpc</a> &middot; <a href="https://github.com/chai1any/mike-avx512-ifma">mike-avx512-ifma</a> &middot; <a href="https://cobalt769.org">cobalt769.org</a></p>
+        </footer>
+      </article>
+    </div>
+  </body>
+</html>

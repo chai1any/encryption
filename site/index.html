@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ENCRYPTION.red — Category 5 Post-Quantum Cryptography Beyond Lattices</title>
+    <meta name="description" content="Post-Cobalt Category 5 PQC monograph and code from Chony: 9-round falsification across 22 families, hardened RR-ILRPC v2 rank-metric KEM (2,395 B static CT-3 / 2,063 B ephemeral CT-2, 10M-sample dudect), and an 8-way AVX-512 IFMA engine for MIKE-V (320 B, 9.05 / 6.36 ms)." />
+    <meta name="keywords" content="post-quantum cryptography, NIST Category 5, ML-KEM-1024, RR-ILRPC, rank-metric cryptography, MIKE-V, 4D isogenies, AVX-512 IFMA, Koszul kernel, Three-Way Vice, Chony" />
+    <meta name="author" content="Chaitanya Mishra, Aditya Singh Bhandari (Mony)" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://encryption.red/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ENCRYPTION.red" />
+    <meta property="og:url" content="https://encryption.red/" />
+    <meta property="og:title" content="ENCRYPTION.red — Category 5 PQC Beyond Lattices" />
+    <meta property="og:description" content="Nine rounds across 22 families, hardened RR-ILRPC v2 (2,395 B CT-3 / 2,063 B CT-2), and sub-10 ms AVX-512 IFMA for MIKE-V (320 B)." />
+    <meta property="og:image" content="https://encryption.red/og.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ENCRYPTION.red — Category 5 PQC Beyond Lattices" />
+    <meta name="twitter:description" content="Hardened RR-ILRPC v2 (2,395 B / 2,063 B), MIKE-V AVX-512 IFMA (320 B, 9.05 / 6.36 ms), and the 9-round Category 5 monograph." />
+    <meta name="twitter:image" content="https://encryption.red/og.png?v=2" />
+    <meta name="citation_title" content="Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic" />
+    <meta name="citation_author" content="Mishra, Chaitanya" />
+    <meta name="citation_author" content="Bhandari, Aditya Singh" />
+    <meta name="citation_publication_date" content="2026/12/10" />
+    <meta name="citation_technical_report_institution" content="Chony" />
+    <meta name="citation_pdf_url" content="https://encryption.red/monograph.pdf" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ScholarlyArticle",
+          "headline": "Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic",
+          "url": "https://encryption.red/monograph.pdf",
+          "datePublished": "2026-12-10",
+          "author": [
+            { "@type": "Person", "name": "Chaitanya Mishra", "email": "chaitanya@chony.si", "affiliation": { "@type": "Organization", "name": "Chony", "url": "https://chony.si" } },
+            { "@type": "Person", "name": "Aditya Singh Bhandari (Mony)", "affiliation": { "@type": "Organization", "name": "Chony", "url": "https://chony.si" } }
+          ],
+          "publisher": { "@type": "Organization", "name": "Chony", "url": "https://chony.si" }
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "RR-ILRPC v2",
+          "url": "https://encryption.red/",
+          "codeRepository": "https://github.com/chai1any/rr-ilrpc",
+          "programmingLanguage": ["C"],
+          "license": "https://opensource.org/licenses/MIT",
+          "description": "Constant-time AVX-512 VPCLMULQDQ rank-metric KEM with branch-free CT-3/CT-2 rank-one peeling repair (2,395 B and 2,063 B wire at Category 5)."
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "MIKE-V AVX-512 IFMA Engine",
+          "url": "https://encryption.red/",
+          "codeRepository": "https://github.com/chai1any/mike-avx512-ifma",
+          "programmingLanguage": ["C", "Python"],
+          "license": "https://opensource.org/licenses/MIT",
+          "description": "Drop-in 8-way AVX-512 IFMA 4D-theta engine and audit suite for upstream MIKE-V (320 B wire at 9.05 / 6.36 ms per DH op)."
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  </head>
+  <body>
+    <div id="page">
+      <nav id="menu">
+        <a class="home" href="/" aria-label="ENCRYPTION.red"><img src="/logo/encryption-red.svg" alt="ENCRYPTION.red" /></a>
+        <span>
+          <a href="/monograph.pdf">Monograph</a>
+          <a href="/benchmarks">Benchmarks</a>
+          <a href="/process">Process</a>
+          <a href="https://github.com/chai1any/rr-ilrpc">GitHub</a>
+          <a href="https://chony.si">Chony</a>
+        </span>
+      </nav>
+
+      <p>
+        After <a href="https://cobalt769.org">Cobalt-769</a>, we ran a nine-round adversarial search
+        across 22 cryptographic families to see how far post-quantum key exchange can shrink below
+        NIST <code>ML-KEM-1024</code> (3,136 B) at Category 5 without relying on lattices.
+      </p>
+
+      <p>
+        Two artifacts survived hardening. <strong>RR-ILRPC v2</strong> is an original constant-time
+        rank-metric KEM over $\mathbb{F}_{2^m}[X]/(P)$ with branch-free rank-one peeling repair:
+        2,395 B static-key (<code>CT-3</code>, modeled $\mathrm{DFR}\le 2^{-135.73}$, 270.9 &micro;s decaps)
+        and 2,063 B ephemeral (<code>CT-2</code>, modeled $\mathrm{DFR}\le 2^{-72.00}$, 98.6 &micro;s decaps).
+        <strong>MIKE-V IFMA</strong> is a drop-in 8-way AVX-512 IFMA 4D-theta engine for upstream
+        MIKE-V that brings 320 B key exchange under 10 ms (9.05 / 6.36 ms per DH op, 4.42&times; faster
+        hot chain). Every other sub-500 B candidate fell to what we call the <em>Three-Way Vice</em>.
+      </p>
+
+      <table>
+        <tr><th>Scheme (Category 5)</th><th class="n">PK + CT</th><th class="n">vs ML-KEM</th><th class="n">Enc / Dec</th></tr>
+        <tr><td><code>FastMIKE-V</code> + IFMA*</td><td class="n">320 B</td><td class="n">&minus;89.8%</td><td class="n">9.05 / 6.36 ms</td></tr>
+        <tr><td><code>RigorousMIKE-V</code> + IFMA*</td><td class="n">384 B</td><td class="n">&minus;87.8%</td><td class="n">21.76 / 14.20 ms</td></tr>
+        <tr><td><b><code>RR-ILRPC-97-89</code></b> (CT-2)</td><td class="n"><b>2,063 B</b></td><td class="n"><b>&minus;34.2%</b></td><td class="n"><b>12.3 / 98.6 &micro;s</b></td></tr>
+        <tr><td><b><code>RR-ILRPC-103-97</code></b> (CT-3)</td><td class="n"><b>2,395 B</b></td><td class="n"><b>&minus;23.6%</b></td><td class="n"><b>13.7 / 270.9 &micro;s</b></td></tr>
+        <tr><td><code>Cobalt-1033</code> (prior, lattice)</td><td class="n">2,431 B</td><td class="n">&minus;22.5%</td><td class="n">64.0 / 79.1 &micro;s</td></tr>
+        <tr><td><code>ML-KEM-1024</code> (OpenSSL 3.5.10)</td><td class="n">3,136 B</td><td class="n">baseline</td><td class="n">50.4 / 45.3 &micro;s</td></tr>
+      </table>
+
+      <figure>
+        <div class="figbox">
+          <table class="bars">
+            <tr>
+              <td class="lbl"><code>FastMIKE-V</code></td>
+              <td class="barcell"><div class="track"><div class="seg-pk" style="width:5.1%"></div><div class="seg-ct" style="width:5.1%"></div></div></td>
+              <td class="num">320 B (&minus;89.8%)</td>
+            </tr>
+            <tr>
+              <td class="lbl"><code>RigorousMIKE-V</code></td>
+              <td class="barcell"><div class="track"><div class="seg-pk" style="width:6.1%"></div><div class="seg-ct" style="width:6.1%"></div></div></td>
+              <td class="num">384 B (&minus;87.8%)</td>
+            </tr>
+            <tr>
+              <td class="lbl"><code>RR-ILRPC-97-89</code></td>
+              <td class="barcell"><div class="track"><div class="seg-pk" style="width:34.4%"></div><div class="seg-ct" style="width:31.3%"></div></div></td>
+              <td class="num">2,063 B (&minus;34.2%)</td>
+            </tr>
+            <tr>
+              <td class="lbl"><code>RR-ILRPC-103-97</code></td>
+              <td class="barcell"><div class="track"><div class="seg-pk" style="width:39.8%"></div><div class="seg-ct" style="width:36.5%"></div></div></td>
+              <td class="num">2,395 B (&minus;23.6%)</td>
+            </tr>
+            <tr>
+              <td class="lbl"><code>Cobalt-1033</code></td>
+              <td class="barcell"><div class="track"><div class="seg-alt-pk" style="width:41.2%"></div><div class="seg-alt-ct" style="width:36.3%"></div></div></td>
+              <td class="num">2,431 B (&minus;22.5%)</td>
+            </tr>
+            <tr>
+              <td class="lbl"><code>ML-KEM-1024</code></td>
+              <td class="barcell"><div class="track"><div class="seg-ml-pk" style="width:50.0%"></div><div class="seg-ml-ct" style="width:50.0%"></div></div></td>
+              <td class="num">3,136 B (base)</td>
+            </tr>
+          </table>
+          <div class="legend">
+            <span><i class="swatch" style="background:#cc1414"></i>PK (this work)</span>
+            <span><i class="swatch" style="background:#e58e8e"></i>CT (this work)</span>
+            <span><i class="swatch" style="background:#8d8a83"></i>ML-KEM PK</span>
+            <span><i class="swatch" style="background:#c9c4b8"></i>ML-KEM CT</span>
+          </div>
+        </div>
+        <figcaption><b>Category 5 wire size (PK + CT).</b> *MIKE-V timings are bare DH ops (Fast-V FO decaps is 15.38 ms); MIKE is upstream's primitive accelerated by our drop-in IFMA engine. RR-ILRPC v2 timings include full FO re-encryption and implicit rejection on pinned AMD EPYC 9B45 core 39.</figcaption>
+      </figure>
+
+      <pre><code>git clone https://github.com/chai1any/rr-ilrpc &amp;&amp; cd rr-ilrpc &amp;&amp; tests/run_all.sh</code></pre>
+
+      <p>
+        <mark>These are new research artifacts, not NIST standards, and have not been externally
+        peer-reviewed. RR-ILRPC's modeled DFRs assume perfect repair to depth (verified on 550,000
+        planted defect trials and 2,000,000 natural exchanges, with 0 failures), and MIKE-V's
+        asymptotic security under 2026 isogeny solvers remains open. We invite the community to
+        audit the code, test our worst-case Koszul bounds, and break them if you can.</mark>
+      </p>
+
+      <ul class="plain">
+        <li><b>Read:</b> <a href="/monograph.pdf">Full technical monograph (PDF)</a> &middot; <a href="/process">Nine rounds &amp; hardening story</a> (every failure, the v1&rarr;v2 fixes, and the Three-Way Vice).</li>
+        <li><b>Benchmarks &amp; proofs:</b> <a href="/benchmarks">Pinned EPYC 9B45 timings, 11&times;10M-sample <code>dudect</code>, Koszul worst-case theorem, and MIKE-V IFMA audit</a>.</li>
+        <li><b>Code:</b> <a href="https://github.com/chai1any/rr-ilrpc">github.com/chai1any/rr-ilrpc</a> (v2 C library, AVX-512 VPCLMULQDQ) &middot; <a href="https://github.com/chai1any/mike-avx512-ifma">github.com/chai1any/mike-avx512-ifma</a> (drop-in 8-way IFMA kernel &amp; audit). Dual-licensed <code>MIT OR Apache-2.0</code>.</li>
+        <li><b>Prior lattice work:</b> <a href="https://cobalt769.org">cobalt769.org</a> (Cobalt-769 / 769D / 1033 over Artin&ndash;Schreier inert prime fields).</li>
+        <li><b>Authors:</b> Chaitanya Mishra (<a href="mailto:chaitanya@chony.si">chaitanya@chony.si</a>) and Aditya Singh Bhandari (Mony) at <a href="https://chony.si">Chony</a>, with Tow, Fusion, and Dork.</li>
+      </ul>
+    </div>
+  </body>
+</html>

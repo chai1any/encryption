@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Benchmarks &amp; Audit Ledger — ENCRYPTION.red</title>
+    <meta name="description" content="Pinned AMD EPYC 9B45 benchmarks, 11x10M-sample dudect, 550k planted-defect trials, 2M natural exchanges, Koszul worst-case theorem, and full MIKE-V AVX-512 IFMA audit." />
+    <meta name="author" content="Chaitanya Mishra, Aditya Singh Bhandari (Mony)" />
+    <link rel="canonical" href="https://encryption.red/benchmarks" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ENCRYPTION.red" />
+    <meta property="og:url" content="https://encryption.red/benchmarks" />
+    <meta property="og:title" content="Benchmarks &amp; Audit Ledger — ENCRYPTION.red" />
+    <meta property="og:description" content="RR-ILRPC v2 (270.9 / 98.6 us decaps, 11x10M dudect max |t| 3.41, 550k forced + 2M natural) and MIKE-V IFMA (9.05 / 6.36 ms, 74/74 limb bounds) on AMD EPYC 9B45." />
+    <meta property="og:image" content="https://encryption.red/og.png?v=2" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://encryption.red/og.png?v=2" />
+    <meta name="citation_title" content="Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic" />
+    <meta name="citation_pdf_url" content="https://encryption.red/monograph.pdf" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+    <style>
+      #page { max-width: 820px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 1.1em 0; }
+      .card { border: 1px solid #e2dfd7; padding: 10px 12px; background: #f6f3eb; }
+      .card .big { font-size: 19px; font-weight: bold; color: #111; }
+      .card .lbl { font-size: 12.5px; color: #555; margin-top: 2px; }
+      details { border-top: 1px solid #e5e2da; padding: 8px 0; }
+      details:last-of-type { border-bottom: 1px solid #e5e2da; margin-bottom: 1.2em; }
+      summary { cursor: pointer; font-weight: bold; color: #111; }
+      summary:hover { color: #cc1414; }
+      table td { vertical-align: top; }
+    </style>
+  </head>
+  <body>
+    <div id="page">
+      <nav id="menu">
+        <a class="home" href="/" aria-label="ENCRYPTION.red"><img src="/logo/encryption-red.svg" alt="ENCRYPTION.red" /></a>
+        <span>
+          <a href="/monograph.pdf">Monograph</a>
+          <a href="/benchmarks">Benchmarks</a>
+          <a href="/process">Process</a>
+          <a href="https://github.com/chai1any/rr-ilrpc">GitHub</a>
+          <a href="https://chony.si">Chony</a>
+        </span>
+      </nav>
+
+      <h1>Benchmarks, Verification &amp; Audit Ledger</h1>
+      <p class="date">AMD EPYC 9B45 (Zen 5, 40C/80T) &middot; Linux 6.12.113 &middot; GCC 14.2.0 &amp; clang 19.1.7 &middot; OpenSSL 3.5.10 &middot; <a href="https://github.com/chai1any/rr-ilrpc/tree/main/results">Raw logs in <code>results/</code></a></p>
+
+      <div class="cards">
+        <div class="card"><div class="big">2,395 / 2,063 B</div><div class="lbl"><code>RR-ILRPC v2</code> wire (&minus;23.6% / &minus;34.2% vs ML-KEM-1024)</div></div>
+        <div class="card"><div class="big">550k + 2M / 0</div><div class="lbl">Planted defects (&delta;=1..3) + natural exchanges, 0 failures</div></div>
+        <div class="card"><div class="big">|t| &le; 3.41</div><div class="lbl">11&times; 10,000,000-sample fresh-input <code>dudect</code> (limit 4.5)</div></div>
+        <div class="card"><div class="big">9.05 / 6.36 ms</div><div class="lbl"><code>FastMIKE-V</code> 320 B DH ops on 8-way AVX-512 IFMA (4.42&times; chain)</div></div>
+      </div>
+
+      <details open>
+        <summary>#1 RR-ILRPC v2 Latency, Live TCP + AES-256-GCM &amp; Multi-Core Throughput vs OpenSSL 3.5.10 ML-KEM-1024</summary>
+        <p>Pinned core 39, 7 interleaved runs &times; 2,000 exchanges. Cells show median of run medians (min&ndash;max of run medians) in &micro;s. Every operation starts from packed wire bytes. <code>RR-ILRPC</code> wins on wire size; <code>ML-KEM-1024</code> remains faster on single-core compute and loopback RTT.</p>
+        <table>
+          <tr><th>Scheme</th><th class="n">PK + CT</th><th class="n">KeyGen &micro;s</th><th class="n">Encaps &micro;s</th><th class="n">Decaps &micro;s</th><th class="n">Full Exchange &micro;s</th></tr>
+          <tr><td><b><code>RR-ILRPC-103-97</code></b> (CT-3)</td><td class="n"><b>2,395 B</b></td><td class="n">104.4 <span class="sub">(104.3&ndash;104.5)</span></td><td class="n"><b>13.7</b> <span class="sub">(13.7&ndash;13.7)</span></td><td class="n"><b>270.9</b> <span class="sub">(270.5&ndash;271.6)</span></td><td class="n">391.1 <span class="sub">(390.8&ndash;391.5)</span></td></tr>
+          <tr><td><b><code>RR-ILRPC-97-89</code></b> (CT-2)</td><td class="n"><b>2,063 B</b></td><td class="n">82.9 <span class="sub">(82.8&ndash;82.9)</span></td><td class="n"><b>12.3</b> <span class="sub">(12.3&ndash;12.3)</span></td><td class="n"><b>98.6</b> <span class="sub">(98.5&ndash;98.6)</span></td><td class="n">193.9 <span class="sub">(193.7&ndash;194.0)</span></td></tr>
+          <tr><td><code>ML-KEM-1024</code> (OpenSSL 3.5.10)</td><td class="n">3,136 B</td><td class="n">51.9 <span class="sub">(51.7&ndash;52.0)</span></td><td class="n">50.4 <span class="sub">(50.3&ndash;50.5)</span></td><td class="n">45.3 <span class="sub">(45.2&ndash;45.3)</span></td><td class="n">147.7 <span class="sub">(147.4&ndash;147.9)</span></td></tr>
+        </table>
+
+        <figure>
+          <div class="figbox">
+            <table class="bars">
+              <tr><td class="lbl"><code>RR-ILRPC-97-89</code> Enc</td><td class="barcell"><div class="track"><div class="seg-hot" style="width:4.5%"></div></div></td><td class="num">12.3 &micro;s (4.1&times; vs ML-KEM)</td></tr>
+              <tr><td class="lbl"><code>RR-ILRPC-103-97</code> Enc</td><td class="barcell"><div class="track"><div class="seg-hot" style="width:5.1%"></div></div></td><td class="num">13.7 &micro;s (3.7&times; vs ML-KEM)</td></tr>
+              <tr><td class="lbl"><code>ML-KEM-1024</code> Enc</td><td class="barcell"><div class="track"><div class="seg-ml-pk" style="width:18.6%"></div></div></td><td class="num">50.4 &micro;s</td></tr>
+              <tr><td class="lbl"><code>ML-KEM-1024</code> Dec</td><td class="barcell"><div class="track"><div class="seg-ml-pk" style="width:16.7%"></div></div></td><td class="num">45.3 &micro;s</td></tr>
+              <tr><td class="lbl"><code>RR-ILRPC-97-89</code> CT-2</td><td class="barcell"><div class="track"><div class="seg-hot" style="width:36.4%"></div></div></td><td class="num">98.6 &micro;s (1.6&times; vs CT-1)</td></tr>
+              <tr><td class="lbl"><code>RR-ILRPC-103-97</code> CT-3</td><td class="barcell"><div class="track"><div class="seg-hot" style="width:100%"></div></div></td><td class="num">270.9 &micro;s (190&times; vs 52 ms cover)</td></tr>
+            </table>
+          </div>
+          <figcaption><b>Single-core encaps &amp; decaps medians on pinned EPYC 9B45 core 39.</b> On 97-89, CT-2 (98.6 &micro;s) is both stronger and faster than CT-1 (157.8 &micro;s).</figcaption>
+        </figure>
+
+        <p><b>Live loopback TCP + AES-256-GCM</b> (7 runs &times; 2,000 exchanges, server core 39, client core 37) and <b>multi-core throughput</b> (full exchanges/s, 10 s/point):</p>
+        <table>
+          <tr><th>Scheme</th><th class="n">TCP+GCM Wire</th><th class="n">RTT &micro;s (range)</th><th class="n">1T exch/s</th><th class="n">8T exch/s</th><th class="n">32T exch/s</th><th class="n">64T exch/s</th></tr>
+          <tr><td><b><code>RR-ILRPC-103-97</code></b></td><td class="n"><b>2,581 B</b></td><td class="n">434.9 <span class="sub">(434.2&ndash;441.0)</span></td><td class="n">2,564</td><td class="n">19,595</td><td class="n">71,775</td><td class="n">95,831</td></tr>
+          <tr><td><b><code>RR-ILRPC-97-89</code></b></td><td class="n"><b>2,249 B</b></td><td class="n">228.4 <span class="sub">(228.1&ndash;229.3)</span></td><td class="n">5,096</td><td class="n">40,203</td><td class="n">144,507</td><td class="n">195,065</td></tr>
+          <tr><td><code>ML-KEM-1024</code></td><td class="n">3,322 B</td><td class="n">189.2 <span class="sub">(189.1&ndash;189.5)</span></td><td class="n">6,705</td><td class="n">52,774</td><td class="n">174,823</td><td class="n">219,561</td></tr>
+        </table>
+        <pre><code>git clone https://github.com/chai1any/rr-ilrpc &amp;&amp; cd rr-ilrpc &amp;&amp; tests/run_bench.sh</code></pre>
+      </details>
+
+      <details open>
+        <summary>#2 RR-ILRPC v2 Correctness, PC-Trace &amp; 11&times;10,000,000-Sample Fresh-Input <code>dudect</code></summary>
+        <p>Every check below passed with 0 failures. <code>dudect</code> runs 10,000,000 measurements per class pair on dedicated physical cores (SMT siblings idle), drawing from 262,144 independently generated fresh keys/ciphertexts per class, checking Welch's $|t|$ across raw + 100 percentile crops (101 tests, standard limit $|t| &lt; 4.5$).</p>
+        <table>
+          <tr><th>Profile</th><th>Class pair (10,000,000 measurements each)</th><th class="n">Core</th><th class="n">Raw t</th><th class="n">Crop 50%</th><th class="n">max |t| (101)</th><th class="n">Bad</th></tr>
+          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs bit-flip invalid CT</td><td class="n">36</td><td class="n">1.359</td><td class="n">1.984</td><td class="n"><b>2.652</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs all-zero CT</td><td class="n">35</td><td class="n">&minus;0.016</td><td class="n">&minus;1.624</td><td class="n"><b>2.249</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=1 repair</td><td class="n">37</td><td class="n">&minus;1.340</td><td class="n">0.070</td><td class="n"><b>1.526</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=2 repair</td><td class="n">38</td><td class="n">0.242</td><td class="n">&minus;1.332</td><td class="n"><b>3.414</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=3 repair</td><td class="n">39</td><td class="n">&minus;0.525</td><td class="n">&minus;0.209</td><td class="n"><b>2.146</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Fixed secret key vs random secret keys</td><td class="n">34</td><td class="n">0.286</td><td class="n">&minus;0.058</td><td class="n"><b>1.423</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs bit-flip invalid CT</td><td class="n">31</td><td class="n">0.021</td><td class="n">&minus;0.708</td><td class="n"><b>3.173</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs all-zero CT</td><td class="n">30</td><td class="n">0.335</td><td class="n">0.072</td><td class="n"><b>0.697</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs forced &delta;=1 repair</td><td class="n">32</td><td class="n">1.459</td><td class="n">0.356</td><td class="n"><b>1.532</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs forced &delta;=2 repair</td><td class="n">33</td><td class="n">&minus;0.694</td><td class="n">&minus;1.113</td><td class="n"><b>1.205</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Fixed secret key vs random secret keys</td><td class="n">29</td><td class="n">&minus;0.373</td><td class="n">&minus;0.107</td><td class="n"><b>0.814</b></td><td class="n">0</td></tr>
+        </table>
+        <table>
+          <tr><th>Verification check</th><th>Measured result</th></tr>
+          <tr><td>Planted defect campaign + 100k ground-truth observer</td><td><code>103-97</code>: 110k/110k each at &delta;=1,2,3 (330k/330k, 0 wrong peels). <code>97-89</code>: 110k/110k each at &delta;=1,2 (220k/220k).</td></tr>
+          <tr><td>Natural unconditioned exchanges</td><td>1,000,000 / 1,000,000 per profile (0 failures).</td></tr>
+          <tr><td>Malformed ciphertexts (8 classes &times; 2,500) &amp; PKs</td><td>20,000 / 20,000 per profile match independent <code>SHAKE256(label‖"rej"‖z‖ct)</code>; 200/200 non-canonical PKs return &minus;1.</td></tr>
+          <tr><td>ASan + UBSan (GCC 14 &amp; clang 19 w/ UAR + leak)</td><td>0 reports across 10k natural + 1k/stratum + 2k invalid + KATs per toolchain &amp; profile.</td></tr>
+          <tr><td>Static binary + dynamic PC-trace (10 input classes)</td><td>0 <code>div/idiv</code>, 0 non-CT <code>memcmp</code>. Identical traces: <code>29cc97b0d3410a5f</code> (349,230 blocks, <code>103-97</code>) and <code>4775660c90d697dd</code> (116,753 blocks, <code>97-89</code>). Negative control caught.</td></tr>
+          <tr><td>Deterministic 100-vector KATs (SHA-256)</td><td><code>103-97</code>: <code>35c38188…967e52</code> &middot; <code>97-89</code>: <code>b2d20d3f…150d055</code>.</td></tr>
+        </table>
+        <p class="sub">Scope note: Modeled DFRs ($2^{-135.73}$ and $2^{-72.00}$) assume perfect repair through depth; 0/110,000 per stratum bounds conditional failure &lt; $2.7\times 10^{-5}$ (95% CI, empirical-only bound $\approx 2^{-46}$ for 103-97). CT evidence covers Zen 5 + GCC 14.</p>
+        <pre><code>tests/run_all.sh &amp;&amp; make san &amp;&amp; tests/audit_ct.sh 20 &amp;&amp; tests/run_dudect.sh</code></pre>
+      </details>
+
+      <details open>
+        <summary>#3 RR-ILRPC v2 Security Audit: Koszul Worst-Case Theorem, Classical &amp; Quantum Estimates</summary>
+        <p>Classical costs use conservative $\omega = 2$ on <code>RR-ILRPC-103-97</code> $(103,97,8,9)$ with direct v2 KDF (no 256-bit intermediate). Quantum depth-limited proxies are compared against NIST's AES-256 references (258 / 234 b original KEM call; 245 / 221 b 2022 call at MAXDEPTH $2^{40}$ / $2^{64}$).</p>
+        <table>
+          <tr><th>Attack / Audit at <code>RR-ILRPC-103-97</code></th><th class="n">Classical msg / key</th><th class="n">Quantum serial</th><th class="n">Depth $2^{40}$ / $2^{64}$</th></tr>
+          <tr><td>AGHT / Guessing-enhanced GRS</td><td class="n">321.57 / 352.57 b</td><td class="n">174.07 b</td><td class="n">281.57 / 257.57 b</td></tr>
+          <tr><td>MaxMinors + subsupport + puncturing (<code>2025/2168</code>)</td><td class="n">320.30 / 356.03 b</td><td class="n">204.30 b</td><td class="n">280.30 / 256.30 b</td></tr>
+          <tr><td>Generic Support Minors <code>SM+</code> (punctured / hybrid)</td><td class="n"><b>312.47 / 351.02 b</b></td><td class="n">211.94 b</td><td class="n">272.47 / 248.47 b</td></tr>
+          <tr><td>Optimistic worst-case Koszul SM endpoint ($a=24$, generous credit)</td><td class="n">284.42 b</td><td class="n">&mdash;</td><td class="n">&mdash;</td></tr>
+          <tr><td>Refined Overbeck&ndash;Joux (<code>2026/1291</code>)</td><td class="n">642.84 / 723.84 b</td><td class="n">331.34 b</td><td class="n">602.84 / 578.84 b</td></tr>
+          <tr><td>MinRank 2.0 (<code>2026/2733</code>, Alg. 6, 4 shapes)</td><td class="n">484.3&ndash;514.6 b</td><td class="n">&mdash;</td><td class="n">&mdash;</td></tr>
+        </table>
+        <p class="sub"><b>Koszul shortening certificate:</b> Split-field Moore matrices $H_{si}=\alpha_s^{2^i}$ explain the $(7,4,3)$ $\{0,1,5\}$ counterexample as exactly 7 singular minors in one Frobenius orbit. Across 1,452 exact small-field worst-case maxima ($n\in\{5,7,11,13\}$) and a proved production upper bound $D(n,a,8)$, <b>0 of 2,520</b> fill cells reach 1.0 for all adversarial coordinate choices ($a\le 8, b\le 10$); at $(103,97)$ the differential fill bound stays in 0.8201&ndash;0.8800. <code>RR-ILRPC-97-89</code> scores 297.15 b generic classical RD (+25.2 b above $2^{272}$).</p>
+      </details>
+
+      <details open>
+        <summary>#4 MIKE-V 8-Way AVX-512 IFMA Engine &amp; Audit (320 B / 384 B)</summary>
+        <p>Drop-in <code>src/ifma.c</code> kernel for upstream <code>MIKE-isogenies/mike_c</code>, measured on pinned AMD EPYC 9B45 (ms). Sparse Montgomery REDC cuts REDC ops 13&times; (338 &rarr; 26 <code>vpmadd52</code> at $N=13$), speeding up the hot 4D chain 4.42&times; (17.69 &rarr; 4.00 ms).</p>
+        <table>
+          <tr><th>MIKE-V Operation</th><th class="n">Wire</th><th class="n">Ref C</th><th class="n">Broadwell</th><th class="n">Our 8-way IFMA</th><th class="n">vs Broadwell</th></tr>
+          <tr><td><code>FastMIKE-V</code> DH Encaps</td><td class="n">320 B</td><td class="n">33.28 ms</td><td class="n">20.87 ms</td><td class="n"><b>9.05 ms</b></td><td class="n"><b>2.31&times;</b></td></tr>
+          <tr><td><code>FastMIKE-V</code> DH Decaps</td><td class="n">320 B</td><td class="n">29.08 ms</td><td class="n">18.14 ms</td><td class="n"><b>6.36 ms</b></td><td class="n"><b>2.85&times;</b></td></tr>
+          <tr><td><code>FastMIKE-V</code> FO Decaps</td><td class="n">320 B</td><td class="n">62.45 ms</td><td class="n">38.98 ms</td><td class="n"><b>15.38 ms</b></td><td class="n"><b>2.53&times;</b></td></tr>
+          <tr><td><code>RigorousMIKE-V</code> DH Encaps</td><td class="n">384 B</td><td class="n">74.64 ms</td><td class="n">51.51 ms</td><td class="n"><b>21.76 ms</b></td><td class="n"><b>2.37&times;</b></td></tr>
+          <tr><td><code>RigorousMIKE-V</code> DH Decaps</td><td class="n">384 B</td><td class="n">65.14 ms</td><td class="n">43.96 ms</td><td class="n"><b>14.20 ms</b></td><td class="n"><b>3.10&times;</b></td></tr>
+        </table>
+        <p class="sub"><b>Audit:</b> 74/74 machine-checked limb-bound assertions (<code>bounds.py</code>; peak 57/64 bits, post-REDC &le; 1.040p vs 2p ceiling), 1,650,000 exact-integer field stress tests (0 failures), 128/128 bit-exact exchanges vs <code>ref</code> and <code>broadwell</code>, ASan+UBSan clean, identical 52.97M-insn Fast-V Weil-chain PC trace. Note: MIKE-V's concrete security under July 2026 heuristic $p^{1/3}$ solvers (<code>ePrint 2026/1486</code>) remains open.</p>
+        <pre><code>git clone https://github.com/chai1any/mike-avx512-ifma &amp;&amp; cd mike-avx512-ifma/audit &amp;&amp; PCTRACE=0 ./run_audit.sh</code></pre>
+      </details>
+
+      <footer>
+        <hr />
+        <p><a href="/">encryption.red</a> &middot; <a href="/monograph.pdf">Monograph PDF</a> &middot; <a href="/process">Process</a> &middot; <a href="https://github.com/chai1any/rr-ilrpc">rr-ilrpc</a> &middot; <a href="https://github.com/chai1any/mike-avx512-ifma">mike-avx512-ifma</a> &middot; <a href="https://cobalt769.org">cobalt769.org</a></p>
+      </footer>
+    </div>
+  </body>
+</html>

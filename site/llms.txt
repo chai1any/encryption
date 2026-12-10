@@ -1,0 +1,39 @@
+# ENCRYPTION.red — Category 5 Post-Quantum Cryptography Beyond Lattices
+
+> Post-Cobalt Category 5 PQC research monograph and verified C libraries from Chony:
+> nine-round falsification across 22 families, hardened RR-ILRPC v2 rank-metric KEM,
+> and an 8-way AVX-512 IFMA 4D-theta engine for upstream MIKE-V.
+
+## Authors & Provenance
+- Authors: Chaitanya Mishra (chaitanya@chony.si) and Aditya Singh Bhandari (Mony) at Chony (https://chony.si)
+- Tools: Tow, Fusion, and Dork
+- License: Dual-licensed MIT OR Apache-2.0
+- Status: Research monograph and code; not a NIST standard; not externally peer-reviewed.
+
+## Primary Pages & Artifacts
+- Home: https://encryption.red/
+- Monograph PDF: https://encryption.red/monograph.pdf
+- Nine-Round Process & Hardening: https://encryption.red/process
+- Benchmarks & Audit Ledger: https://encryption.red/benchmarks
+- RR-ILRPC v2 Repository: https://github.com/chai1any/rr-ilrpc
+- MIKE-V AVX-512 IFMA Repository: https://github.com/chai1any/mike-avx512-ifma
+- Separate Lattice Work (Cobalt-769 / 769D / 1033): https://cobalt769.org/
+
+## Hardened RR-ILRPC v2 (Original Rank-Metric KEM)
+- Direct v2 SHAKE256 KDF from full 712/648-bit chart secret tb + 512-bit rejection secret z (eliminating the v1 256-bit intermediate choke point).
+- Always-on, branch-free constant-time rank-one peeling repair (CT-3 / CT-2) with 16-slot constant-time majority vote.
+- RR-ILRPC-103-97 (static-key CT-3): PK 1,249 B + CT 1,146 B = 2,395 B (-23.6% vs ML-KEM-1024's 3,136 B); generic classical RD 312.47 bits (284.42 b optimistic worst-case Koszul endpoint at a=24); depth-limited quantum proxies 248.5-281.6 b; modeled DFR <= 2^-135.73 (assuming perfect repair to depth); pinned EPYC 9B45 core 39 latency 104.4 us KeyGen / 13.7 us Encaps / 270.9 us Decaps / 391.1 us Exchange; live loopback TCP+GCM RTT 434.9 us (2,581 B wire); 95,831 exch/s on 64 threads.
+- RR-ILRPC-97-89 (ephemeral CT-2): PK 1,080 B + CT 983 B = 2,063 B (-34.2% vs ML-KEM-1024); generic classical RD 297.15 bits; modeled DFR <= 2^-72.00; pinned core 39 latency 82.9 us KeyGen / 12.3 us Encaps / 98.6 us Decaps / 193.9 us Exchange; live TCP+GCM RTT 228.4 us (2,249 B wire); 195,065 exch/s on 64 threads.
+- OpenSSL 3.5.10 ML-KEM-1024 baseline on same pinned core 39: 51.9 / 50.4 / 45.3 / 147.7 us; live TCP+GCM RTT 189.2 us (3,322 B wire); 219,561 exch/s on 64 threads.
+- Verification: 330,000/330,000 planted defect trials on 103-97 (110k each for delta=1,2,3, 0 wrong peels), 220,000/220,000 on 97-89 (110k each for delta=1,2), 1,000,000/1,000,000 natural exchanges per profile, 20,000/20,000 malformed CTs per profile matching independent SHAKE256 rejection, GCC 14 + clang 19 ASan+UBSan clean, 0 div/idiv, identical PC-traces across 10 input classes (29cc97b0d3410a5f / 4775660c90d697dd), and 11x 10,000,000-measurement fresh-input dudect (262,144 samples per class) passing with max |t| <= 3.414 (< 4.5).
+- Koszul shortening theorem: exact split-field Moore-matrix characterization explaining the (7,4,3) {0,1,5} 7-minor counterexample; 1,452 exact worst-case maxima for n in {5,7,11,13}; proved production upper bound keeping 0 of 2,520 fill cells from reaching 1.0 across all adversarial coordinate subsets for a <= 8, b <= 10 (differential bound max 0.8800 at (103,97)).
+
+## MIKE-V 8-Way AVX-512 IFMA Engine (Engineering Acceleration of Upstream MIKE-V)
+- FastMIKE-V (320 B, -89.8%): 9.05 ms DH Encaps / 6.36 ms DH Decaps / 15.38 ms FO Decaps (2.85x vs Broadwell DH Decaps, 4.42x hot 4D chain 17.69 -> 4.00 ms).
+- RigorousMIKE-V (384 B, -87.8%): 21.76 ms DH Encaps / 14.20 ms DH Decaps (3.10x vs Broadwell).
+- Sparse Montgomery REDC for p = TOP * 2^(52(N-1)) - 1 cuts REDC ops 13x (338 -> 26 vpmadd52 at N=13).
+- Audit: 74/74 machine-checked limb-bound checks, 1.65M exact-integer field stress tests (0 failures), 128/128 bit-exact exchanges vs ref/broadwell, ASan+UBSan clean, identical 52.97M-insn Fast-V Weil-chain PC trace. Caveat: MIKE's concrete security under July 2026 p^(1/3) isogeny solvers (ePrint 2026/1486) remains open.
+
+## Nine-Round Falsification & Three-Way Vice
+- 22 construction groups tested across 9 rounds; zero original non-MIKE sub-500 B Category 5 KEMs survived.
+- Three-Way Vice: (I) fast-forwardable dynamics collapse to algebraic groups (Shor/Kuperberg), (II) compact local/analytic presentations yield to local rigidity, (III) global noise or non-commutative arithmetic hits a dimension floor (>= 2 KB) or collapses back to MIKE via Eilenberg-Watts.

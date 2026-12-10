@@ -1,5 +1,8 @@
 build/
 results/
+node_modules/
+.cloudflare/
+.wrangler/
 *.o
 *.a
 *.bin
