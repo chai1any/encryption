@@ -15,11 +15,12 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 SRCDIR = HERE.parent / 'src'
-PIN = '6057473e460165cc8721c05dc3fbbb73a009d147'
+PIN = '6057473e460165cc8721c05dc3fbbb73a009d147'      # same pin as src/build.py
+URL = 'https://github.com/tensor-MIKE/mike_c.git'      # same upstream as src/build.py
 ROOT = Path(os.environ.get('MIKE_WORK', '/tmp/mike-ifma-audit')).resolve()
 SRC = ROOT / 'src'
 p = argparse.ArgumentParser()
-p.add_argument('--source', default='https://github.com/MIKE-isogenies/mike_c')
+p.add_argument('--source', default=URL, help='git URL or local clone containing PIN (used only when $MIKE_WORK/src is absent)')
 p.add_argument('--kernel', default=str(SRCDIR / 'ifma.c'))
 p.add_argument('--tag', default='')
 p.add_argument('--prime', choices=['fast', 'conservative'])

@@ -360,7 +360,7 @@ def mike_benchmark():
     label(fig, 8, 210, "DH Dec vs. Broadwell   ·   Fast 2.85×   ·   Rigorous 3.10×", 7)
     label(fig, 8, 220, "Hot 4D chain   ·   4.42× faster than Broadwell", 7, color=RED)
 
-    label(fig, 277, 52, "audit/bounds.py   ·   74/74 checks passed", 7.3, color=RED)
+    label(fig, 277, 52, "audit/bounds.py   ·   79/79 checks passed", 7.3, color=RED)
     ax = axes(fig, 280, 62, 495, 151, grid="x")
     ax.set(xlim=(0, 68), ylim=(-0.7, 2.72), yticks=[], xticks=[0, 16, 32, 48, 64])
     ax.spines["left"].set_visible(False)

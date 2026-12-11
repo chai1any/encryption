@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ENCRYPTION.red — Category 5 Post-Quantum Cryptography Beyond Lattices</title>
-    <meta name="description" content="Post-Cobalt Category 5 PQC monograph and code from Chony: 9-round falsification across 22 families, hardened RR-ILRPC v2 rank-metric KEM (2,395 B static CT-3 / 2,063 B ephemeral CT-2, 10M-sample dudect), and an 8-way AVX-512 IFMA engine for MIKE-V (320 B, 9.05 / 6.36 ms)." />
+    <meta name="description" content="Post-Cobalt Category 5 PQC monograph and code from Chony: 9-round falsification across 22 families, hardened RR-ILRPC v2 rank-metric KEM (2,395 B static CT-3 / 2,063 B ephemeral CT-2, 10M-sample dudect), and an 8-way AVX-512 IFMA engine for MIKE-V (320 B, 9.05 / 6.36 ms per DHKEM op)." />
     <meta name="keywords" content="post-quantum cryptography, NIST Category 5, ML-KEM-1024, RR-ILRPC, rank-metric cryptography, MIKE-V, 4D isogenies, AVX-512 IFMA, Koszul kernel, Three-Way Vice, Chony" />
     <meta name="author" content="Chaitanya Mishra, Aditya Singh Bhandari (Mony)" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
@@ -24,7 +24,7 @@
     <meta name="twitter:title" content="ENCRYPTION.red — Category 5 PQC Beyond Lattices" />
     <meta name="twitter:description" content="Hardened RR-ILRPC v2 (2,395 B / 2,063 B), MIKE-V AVX-512 IFMA (320 B, 9.05 / 6.36 ms), and the 9-round Category 5 monograph." />
     <meta name="twitter:image" content="https://encryption.red/og.png?v=3" />
-    <meta name="citation_title" content="Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic" />
+    <meta name="citation_title" content="Beyond Lattice Monoculture at NIST Category 5: A Nine-Round Systematic Search, Support-Rounded Ideal-LRPC, and Sub-10 ms AVX-512 IFMA 4D-Theta Isogenies" />
     <meta name="citation_author" content="Mishra, Chaitanya" />
     <meta name="citation_author" content="Bhandari, Aditya Singh" />
     <meta name="citation_publication_date" content="2026/12/10" />
@@ -36,7 +36,7 @@
       "@graph": [
         {
           "@type": "ScholarlyArticle",
-          "headline": "Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic",
+          "headline": "Beyond Lattice Monoculture at NIST Category 5: A Nine-Round Systematic Search, Support-Rounded Ideal-LRPC, and Sub-10 ms AVX-512 IFMA 4D-Theta Isogenies",
           "url": "https://encryption.red/monograph.pdf",
           "datePublished": "2026-12-10",
           "author": [
@@ -51,7 +51,7 @@
           "url": "https://encryption.red/",
           "codeRepository": "https://github.com/chai1any/rr-ilrpc",
           "programmingLanguage": ["C"],
-          "license": "https://opensource.org/licenses/MIT",
+          "license": ["https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0"],
           "description": "Constant-time AVX-512 VPCLMULQDQ rank-metric KEM with branch-free CT-3/CT-2 rank-one peeling repair (2,395 B and 2,063 B wire at Category 5)."
         },
         {
@@ -60,8 +60,8 @@
           "url": "https://encryption.red/",
           "codeRepository": "https://github.com/chai1any/mike-avx512-ifma",
           "programmingLanguage": ["C", "Python"],
-          "license": "https://opensource.org/licenses/MIT",
-          "description": "Drop-in 8-way AVX-512 IFMA 4D-theta engine and audit suite for upstream MIKE-V (320 B wire at 9.05 / 6.36 ms per DH op)."
+          "license": ["https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0"],
+          "description": "Drop-in 8-way AVX-512 IFMA 4D-theta engine and audit suite for upstream MIKE-V (320 B DHKEM wire at 9.05 / 6.36 ms per DHKEM operation)."
         }
       ]
     }
@@ -95,10 +95,11 @@
         Two artifacts survived hardening. <strong>RR-ILRPC v2</strong> is an original constant-time
         rank-metric KEM over $\mathbb{F}_{2^m}[X]/(P)$ with branch-free rank-one peeling repair:
         2,395 B static-key (<code>CT-3</code>, modeled $\mathrm{DFR}\le 2^{-135.73}$, 270.9 &micro;s decaps)
-        and 2,063 B ephemeral (<code>CT-2</code>, modeled $\mathrm{DFR}\le 2^{-72.00}$, 98.6 &micro;s decaps).
+        and 2,063 B ephemeral (<code>CT-2</code>, modeled $\mathrm{DFR}\le 2^{-71.99}$, 98.6 &micro;s decaps).
+        Both modeled DFRs assume full product rank and perfect repair through depth, which is measured, not proved.
         <strong>MIKE-V IFMA</strong> is a drop-in 8-way AVX-512 IFMA 4D-theta engine for upstream
-        MIKE-V that brings 320 B key exchange under 10 ms (9.05 / 6.36 ms per DH op, 4.42&times; faster
-        hot chain). Every other sub-500 B candidate fell to what we call the <em>Three-Way Vice</em>.
+        MIKE-V that brings each 320 B Fast-V DHKEM operation under 10 ms (9.05 / 6.36 ms per DHKEM op, 4.42&times; faster
+        hot chain; a sequential exchange is 15.42 ms, and Category 5 labels assume the pre-<code>2026/1486</code> cost model). Every other sub-500 B candidate fell to what we call the <em>Three-Way Vice</em>.
       </p>
 
       <table>
@@ -152,7 +153,7 @@
             <span><i class="swatch" style="background:#c9c4b8"></i>ML-KEM CT</span>
           </div>
         </div>
-        <figcaption><b>Category 5 wire size (PK + CT).</b> *MIKE-V timings are bare DH ops (Fast-V FO decaps is 15.38 ms); MIKE is upstream's primitive accelerated by our drop-in IFMA engine. RR-ILRPC v2 timings include full FO re-encryption and implicit rejection on pinned AMD EPYC 9B45 core 39.</figcaption>
+        <figcaption><b>Category 5 wire size (PK + CT).</b> *MIKE-V timings are DHKEM operations (&lt; 10 ms per Fast-V DHKEM op, including the DH KDF; Fast-V FO decaps is 15.38 ms at 352 B, Rigorous-V FO 416 B); MIKE is upstream's primitive accelerated by our drop-in IFMA engine. RR-ILRPC v2 timings include full FO re-encryption and implicit rejection on pinned AMD EPYC 9B45 core 39.</figcaption>
       </figure>
 
       <pre><code>curl -fsSL https://encryption.red/install.sh | sh</code></pre>

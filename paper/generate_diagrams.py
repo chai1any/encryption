@@ -506,7 +506,7 @@ def build_fig2(f):
     cB = track_card(
         "R5–6", "Track B — Isogeny Engineering",
         ["MIKE-V freeness check:\n`2026/3096` leaks 0 bits",
-         "8-way AVX-512 IFMA", "Sparse REDC", "74/74 interval audit"],
+         "8-way AVX-512 IFMA", "Sparse REDC", "79/79 interval audit"],
         "MIKE-V IFMA", ["320~B", "9.05 / 6.36~ms (op)"])
 
     # ---- row 2 : rounds 7-9 ------------------------------------------

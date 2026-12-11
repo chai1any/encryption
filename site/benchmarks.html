@@ -14,11 +14,11 @@
     <meta property="og:site_name" content="ENCRYPTION.red" />
     <meta property="og:url" content="https://encryption.red/benchmarks" />
     <meta property="og:title" content="Benchmarks &amp; Audit Ledger — ENCRYPTION.red" />
-    <meta property="og:description" content="RR-ILRPC v2 (270.9 / 98.6 us decaps, 11x10M dudect max |t| 3.41, 550k forced + 2M natural) and MIKE-V IFMA (9.05 / 6.36 ms, 74/74 limb bounds) on AMD EPYC 9B45." />
+    <meta property="og:description" content="RR-ILRPC v2 (270.9 / 98.6 us decaps, 11x10M dudect max |t| 3.414, 550k forced + 2M natural) and MIKE-V IFMA (9.05 / 6.36 ms per DHKEM op, 79/79 limb-bound model checks) on AMD EPYC 9B45." />
     <meta property="og:image" content="https://encryption.red/og.png?v=3" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://encryption.red/og.png?v=3" />
-    <meta name="citation_title" content="Beyond Lattices at NIST Category 5: Nine-Round Falsification, Hardened Support-Rounded Ideal-LRPC, and Sub-10 ms 4D-Isogeny Arithmetic" />
+    <meta name="citation_title" content="Beyond Lattice Monoculture at NIST Category 5: A Nine-Round Systematic Search, Support-Rounded Ideal-LRPC, and Sub-10 ms AVX-512 IFMA 4D-Theta Isogenies" />
     <meta name="citation_pdf_url" content="https://encryption.red/monograph.pdf" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
@@ -57,8 +57,8 @@
       <div class="cards">
         <div class="card"><div class="big">2,395 / 2,063 B</div><div class="lbl"><code>RR-ILRPC v2</code> wire (&minus;23.6% / &minus;34.2% vs ML-KEM-1024)</div></div>
         <div class="card"><div class="big">550k + 2M / 0</div><div class="lbl">Planted defects (&delta;=1..3) + natural exchanges, 0 failures</div></div>
-        <div class="card"><div class="big">|t| &le; 3.41</div><div class="lbl">11&times; 10,000,000-sample fresh-input <code>dudect</code> (limit 4.5)</div></div>
-        <div class="card"><div class="big">9.05 / 6.36 ms</div><div class="lbl"><code>FastMIKE-V</code> 320 B DH ops on 8-way AVX-512 IFMA (4.42&times; chain)</div></div>
+        <div class="card"><div class="big">|t| &le; 3.414</div><div class="lbl">11&times; 10,000,000-sample fresh-input <code>dudect</code>, oracle-enabled test build (limit 4.5)</div></div>
+        <div class="card"><div class="big">9.05 / 6.36 ms</div><div class="lbl"><code>FastMIKE-V</code> 320 B DHKEM ops on 8-way AVX-512 IFMA (&lt; 10 ms per Fast-V DHKEM op)</div></div>
       </div>
 
       <details open>
@@ -97,44 +97,44 @@
 
       <details open>
         <summary>#2 RR-ILRPC v2 Correctness, PC-Trace &amp; 11&times;10,000,000-Sample Fresh-Input <code>dudect</code></summary>
-        <p>Every check below passed with 0 failures. <code>dudect</code> runs 10,000,000 measurements per class pair on dedicated physical cores (SMT siblings idle), drawing from 262,144 independently generated fresh keys/ciphertexts per class, checking Welch's $|t|$ across raw + 100 percentile crops (101 tests, standard limit $|t| &lt; 4.5$).</p>
+        <p>Every check below passed with 0 failures. <code>dudect</code> runs 10,000,000 timings per class pair on dedicated physical cores (SMT siblings idle): the first 100,000 calibrate the crops and 9.9M are counted per pair. Each class draws from its own pool of 262,144 independently generated keys/ciphertexts (cycled; the fixed-key and all-zero classes hold one component constant), and Welch's $|t|$ is checked across raw + 100 percentile crops (101 tests, standard limit $|t| &lt; 4.5$). The baseline class is <b>natural valid</b> (unconditioned honest ciphertexts, no &delta;&nbsp;=&nbsp;0 test). <b>Build:</b> all 11 archived 10M runs used the oracle-enabled test build (<code>rr.c</code> compiled with <code>RR_TEST_ORACLE</code>). The non-forced pairs (bit-flip, all-zero, fixed vs random key) now link against the production <code>librr_ilrpc.a</code>; the forced pairs stay oracle-enabled test binaries. A production-linked sanity run (200,000 timings, 100,000 counted per pair, six production pairs, max |t| 3.496 &lt; 4.5, 0 bad outputs) only confirms that those binaries link and run; the 10M runs were not repeated on them.</p>
         <table>
           <tr><th>Profile</th><th>Class pair (10,000,000 measurements each)</th><th class="n">Core</th><th class="n">Raw t</th><th class="n">Crop 50%</th><th class="n">max |t| (101)</th><th class="n">Bad</th></tr>
-          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs bit-flip invalid CT</td><td class="n">36</td><td class="n">1.359</td><td class="n">1.984</td><td class="n"><b>2.652</b></td><td class="n">0</td></tr>
-          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs all-zero CT</td><td class="n">35</td><td class="n">&minus;0.016</td><td class="n">&minus;1.624</td><td class="n"><b>2.249</b></td><td class="n">0</td></tr>
-          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=1 repair</td><td class="n">37</td><td class="n">&minus;1.340</td><td class="n">0.070</td><td class="n"><b>1.526</b></td><td class="n">0</td></tr>
-          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=2 repair</td><td class="n">38</td><td class="n">0.242</td><td class="n">&minus;1.332</td><td class="n"><b>3.414</b></td><td class="n">0</td></tr>
-          <tr><td><code>103-97</code></td><td>Valid (&delta;=0) vs forced &delta;=3 repair</td><td class="n">39</td><td class="n">&minus;0.525</td><td class="n">&minus;0.209</td><td class="n"><b>2.146</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Natural valid vs bit-flip invalid CT</td><td class="n">36</td><td class="n">1.359</td><td class="n">1.984</td><td class="n"><b>2.652</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Natural valid vs all-zero CT</td><td class="n">35</td><td class="n">&minus;0.016</td><td class="n">&minus;1.624</td><td class="n"><b>2.249</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Natural valid vs forced &delta;=1 repair</td><td class="n">37</td><td class="n">&minus;1.340</td><td class="n">0.070</td><td class="n"><b>1.526</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Natural valid vs forced &delta;=2 repair</td><td class="n">38</td><td class="n">0.242</td><td class="n">&minus;1.332</td><td class="n"><b>3.414</b></td><td class="n">0</td></tr>
+          <tr><td><code>103-97</code></td><td>Natural valid vs forced &delta;=3 repair</td><td class="n">39</td><td class="n">&minus;0.525</td><td class="n">&minus;0.209</td><td class="n"><b>2.146</b></td><td class="n">0</td></tr>
           <tr><td><code>103-97</code></td><td>Fixed secret key vs random secret keys</td><td class="n">34</td><td class="n">0.286</td><td class="n">&minus;0.058</td><td class="n"><b>1.423</b></td><td class="n">0</td></tr>
-          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs bit-flip invalid CT</td><td class="n">31</td><td class="n">0.021</td><td class="n">&minus;0.708</td><td class="n"><b>3.173</b></td><td class="n">0</td></tr>
-          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs all-zero CT</td><td class="n">30</td><td class="n">0.335</td><td class="n">0.072</td><td class="n"><b>0.697</b></td><td class="n">0</td></tr>
-          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs forced &delta;=1 repair</td><td class="n">32</td><td class="n">1.459</td><td class="n">0.356</td><td class="n"><b>1.532</b></td><td class="n">0</td></tr>
-          <tr><td><code>97-89</code></td><td>Valid (&delta;=0) vs forced &delta;=2 repair</td><td class="n">33</td><td class="n">&minus;0.694</td><td class="n">&minus;1.113</td><td class="n"><b>1.205</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Natural valid vs bit-flip invalid CT</td><td class="n">31</td><td class="n">0.021</td><td class="n">&minus;0.708</td><td class="n"><b>3.173</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Natural valid vs all-zero CT</td><td class="n">30</td><td class="n">0.335</td><td class="n">0.072</td><td class="n"><b>0.697</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Natural valid vs forced &delta;=1 repair</td><td class="n">32</td><td class="n">1.459</td><td class="n">0.356</td><td class="n"><b>1.532</b></td><td class="n">0</td></tr>
+          <tr><td><code>97-89</code></td><td>Natural valid vs forced &delta;=2 repair</td><td class="n">33</td><td class="n">&minus;0.694</td><td class="n">&minus;1.113</td><td class="n"><b>1.205</b></td><td class="n">0</td></tr>
           <tr><td><code>97-89</code></td><td>Fixed secret key vs random secret keys</td><td class="n">29</td><td class="n">&minus;0.373</td><td class="n">&minus;0.107</td><td class="n"><b>0.814</b></td><td class="n">0</td></tr>
         </table>
         <table>
           <tr><th>Verification check</th><th>Measured result</th></tr>
-          <tr><td>Planted defect campaign + 100k ground-truth observer</td><td><code>103-97</code>: 110k/110k each at &delta;=1,2,3 (330k/330k, 0 wrong peels). <code>97-89</code>: 110k/110k each at &delta;=1,2 (220k/220k).</td></tr>
+          <tr><td>Planted defect campaign (10k/stratum) + 100k/stratum ground-truth observer</td><td><code>103-97</code>: 110k/110k each at &delta;=1,2,3 (330k/330k). <code>97-89</code>: 110k/110k each at &delta;=1,2 (220k/220k). 0 wrong peels in the 500k trials that ran the observer (the 50k campaign trials ran without it).</td></tr>
           <tr><td>Natural unconditioned exchanges</td><td>1,000,000 / 1,000,000 per profile (0 failures).</td></tr>
           <tr><td>Malformed ciphertexts (8 classes &times; 2,500) &amp; PKs</td><td>20,000 / 20,000 per profile match independent <code>SHAKE256(label‖"rej"‖z‖ct)</code>; 200/200 non-canonical PKs return &minus;1.</td></tr>
           <tr><td>ASan + UBSan (GCC 14 &amp; clang 19 w/ UAR + leak)</td><td>0 reports across 10k natural + 1k/stratum + 2k invalid + KATs per toolchain &amp; profile.</td></tr>
-          <tr><td>Static binary + dynamic PC-trace (10 input classes)</td><td>0 <code>div/idiv</code>, 0 non-CT <code>memcmp</code>. Identical traces: <code>29cc97b0d3410a5f</code> (349,230 blocks, <code>103-97</code>) and <code>4775660c90d697dd</code> (116,753 blocks, <code>97-89</code>). Negative control caught.</td></tr>
+          <tr><td>Static binary + dynamic PC-trace (10 classes &times; 20 for <code>103-97</code>, 9 &times; 20 for <code>97-89</code>)</td><td>0 <code>div/idiv</code>, 0 non-CT <code>memcmp</code>. Identical traces: <code>29cc97b0d3410a5f</code> (349,230 blocks, <code>103-97</code>) and <code>4775660c90d697dd</code> (116,753 blocks, <code>97-89</code>). Negative control caught.</td></tr>
           <tr><td>Deterministic 100-vector KATs (SHA-256)</td><td><code>103-97</code>: <code>35c38188…967e52</code> &middot; <code>97-89</code>: <code>b2d20d3f…150d055</code>.</td></tr>
         </table>
-        <p class="sub">Scope note: Modeled DFRs ($2^{-135.73}$ and $2^{-72.00}$) assume perfect repair through depth; 0/110,000 per stratum bounds conditional failure &lt; $2.7\times 10^{-5}$ (95% CI, empirical-only bound $\approx 2^{-46}$ for 103-97). CT evidence covers Zen 5 + GCC 14.</p>
+        <p class="sub">Scope note: Modeled DFRs ($\le 2^{-135.73}$ and $\le 2^{-71.99}$) assume full product rank and perfect repair through depth. Measurement-only 95% Clopper&ndash;Pearson bounds: &lt; $3.00\times 10^{-6}$ per profile from 0/1,000,000 natural trials, and &lt; $2.73\times 10^{-5}$ per planted stratum from 0/110,000 (planted sampling law). The $\approx 2^{-46}$ figure for 103-97 is only an illustrative single-stratum model-weighted contribution: it multiplies the planted &delta;&nbsp;=&nbsp;1 bound by the <em>modeled</em> factor $2^{-31}$, which is not measured, and it is not an overall bound. CT evidence covers Zen 5 + GCC 14.</p>
         <pre><code>tests/run_all.sh &amp;&amp; make san &amp;&amp; tests/audit_ct.sh 20 &amp;&amp; tests/run_dudect.sh</code></pre>
       </details>
 
       <details open>
         <summary>#3 RR-ILRPC v2 Security Audit: Koszul Worst-Case Theorem, Classical &amp; Quantum Estimates</summary>
-        <p>Classical costs use conservative $\omega = 2$ on <code>RR-ILRPC-103-97</code> $(103,97,8,9)$ with direct v2 KDF (no 256-bit intermediate). Quantum depth-limited proxies are compared against NIST's AES-256 references (258 / 234 b original KEM call; 245 / 221 b 2022 call at MAXDEPTH $2^{40}$ / $2^{64}$).</p>
+        <p>Classical costs use conservative $\omega = 2$ on <code>RR-ILRPC-103-97</code> $(103,97,8,9)$ with direct v2 KDF (no 256-bit intermediate). Quantum depth-limited proxies (resource-model estimates with an optimistic placeholder oracle depth, not reversible circuits) span 248.47&ndash;281.57 b for the AGHT, MaxMinors and Generic SM rows and 578.84&ndash;602.84 b for refined OJ; they are compared against NIST's AES-256 references (258 / 234 b original KEM call; 245 / 221 b 2022 call at MAXDEPTH $2^{40}$ / $2^{64}$).</p>
         <table>
           <tr><th>Attack / Audit at <code>RR-ILRPC-103-97</code></th><th class="n">Classical msg / key</th><th class="n">Quantum serial</th><th class="n">Depth $2^{40}$ / $2^{64}$</th></tr>
           <tr><td>AGHT / Guessing-enhanced GRS</td><td class="n">321.57 / 352.57 b</td><td class="n">174.07 b</td><td class="n">281.57 / 257.57 b</td></tr>
           <tr><td>MaxMinors + subsupport + puncturing (<code>2025/2168</code>)</td><td class="n">320.30 / 356.03 b</td><td class="n">204.30 b</td><td class="n">280.30 / 256.30 b</td></tr>
           <tr><td>Generic Support Minors <code>SM+</code> (punctured / hybrid)</td><td class="n"><b>312.47 / 351.02 b</b></td><td class="n">211.94 b</td><td class="n">272.47 / 248.47 b</td></tr>
           <tr><td>Optimistic worst-case Koszul SM endpoint ($a=24$, generous credit)</td><td class="n">284.42 b</td><td class="n">&mdash;</td><td class="n">&mdash;</td></tr>
-          <tr><td>Refined Overbeck&ndash;Joux (<code>2026/1291</code>)</td><td class="n">642.84 / 723.84 b</td><td class="n">331.34 b</td><td class="n">602.84 / 578.84 b</td></tr>
+          <tr><td>Refined Ourivski&ndash;Johansson (OJ, <code>2026/1291</code>)</td><td class="n">642.84 / 723.84 b</td><td class="n">331.34 b</td><td class="n">602.84 / 578.84 b</td></tr>
           <tr><td>MinRank 2.0 (<code>2026/2733</code>, Alg. 6, 4 shapes)</td><td class="n">484.3&ndash;514.6 b</td><td class="n">&mdash;</td><td class="n">&mdash;</td></tr>
         </table>
         <p class="sub"><b>Koszul shortening certificate:</b> Split-field Moore matrices $H_{si}=\alpha_s^{2^i}$ explain the $(7,4,3)$ $\{0,1,5\}$ counterexample as exactly 7 singular minors in one Frobenius orbit. Across 1,452 exact small-field worst-case maxima ($n\in\{5,7,11,13\}$) and a proved production upper bound $D(n,a,8)$, <b>0 of 2,520</b> fill cells reach 1.0 for all adversarial coordinate choices ($a\le 8, b\le 10$); at $(103,97)$ the differential fill bound stays in 0.8201&ndash;0.8800. <code>RR-ILRPC-97-89</code> scores 297.15 b generic classical RD (+25.2 b above $2^{272}$).</p>
@@ -142,17 +142,17 @@
 
       <details open>
         <summary>#4 MIKE-V 8-Way AVX-512 IFMA Engine &amp; Audit (320 B / 384 B)</summary>
-        <p>Drop-in <code>src/ifma.c</code> kernel for upstream <code>MIKE-isogenies/mike_c</code>, measured on pinned AMD EPYC 9B45 (ms). Sparse Montgomery REDC cuts REDC ops 13&times; (338 &rarr; 26 <code>vpmadd52</code> at $N=13$), speeding up the hot 4D chain 4.42&times; (17.69 &rarr; 4.00 ms).</p>
+        <p>Drop-in <code>src/ifma.c</code> kernel for upstream <a href="https://github.com/tensor-MIKE/mike_c"><code>tensor-MIKE/mike_c</code></a> (pin <code>6057473e</code>), measured on pinned AMD EPYC 9B45 (ms). DHKEM rows include the DH KDF on both sides and, for Encaps, ephemeral key generation; each Fast-V DHKEM operation is under 10 ms, while a sequential Fast-V exchange is 15.42 ms (18.07 ms with recipient key generation). FO wire is 352 B (Fast-V) / 416 B (Rigorous-V): the ephemeral key plus a 32-byte masked message. Sparse Montgomery REDC cuts Fast-V REDC ops 13&times; (338 &rarr; 26 <code>vpmadd52</code> at $N=13$; 30 at $N=15$ for Rigorous-V), speeding up the hot 4D chain 4.42&times; (17.69 &rarr; 4.00 ms). Category 5 labels assume the pre-<code>2026/1486</code> cost model.</p>
         <table>
           <tr><th>MIKE-V Operation</th><th class="n">Wire</th><th class="n">Ref C</th><th class="n">Broadwell</th><th class="n">Our 8-way IFMA</th><th class="n">vs Broadwell</th></tr>
-          <tr><td><code>FastMIKE-V</code> DH Encaps</td><td class="n">320 B</td><td class="n">33.28 ms</td><td class="n">20.87 ms</td><td class="n"><b>9.05 ms</b></td><td class="n"><b>2.31&times;</b></td></tr>
-          <tr><td><code>FastMIKE-V</code> DH Decaps</td><td class="n">320 B</td><td class="n">29.08 ms</td><td class="n">18.14 ms</td><td class="n"><b>6.36 ms</b></td><td class="n"><b>2.85&times;</b></td></tr>
-          <tr><td><code>FastMIKE-V</code> FO Decaps</td><td class="n">320 B</td><td class="n">62.45 ms</td><td class="n">38.98 ms</td><td class="n"><b>15.38 ms</b></td><td class="n"><b>2.53&times;</b></td></tr>
-          <tr><td><code>RigorousMIKE-V</code> DH Encaps</td><td class="n">384 B</td><td class="n">74.64 ms</td><td class="n">51.51 ms</td><td class="n"><b>21.76 ms</b></td><td class="n"><b>2.37&times;</b></td></tr>
-          <tr><td><code>RigorousMIKE-V</code> DH Decaps</td><td class="n">384 B</td><td class="n">65.14 ms</td><td class="n">43.96 ms</td><td class="n"><b>14.20 ms</b></td><td class="n"><b>3.10&times;</b></td></tr>
+          <tr><td><code>FastMIKE-V</code> DHKEM Encaps</td><td class="n">320 B</td><td class="n">33.28 ms</td><td class="n">20.87 ms</td><td class="n"><b>9.05 ms</b></td><td class="n"><b>2.31&times;</b></td></tr>
+          <tr><td><code>FastMIKE-V</code> DHKEM Decaps</td><td class="n">320 B</td><td class="n">29.08 ms</td><td class="n">18.14 ms</td><td class="n"><b>6.36 ms</b></td><td class="n"><b>2.85&times;</b></td></tr>
+          <tr><td><code>FastMIKE-V</code> FO Decaps</td><td class="n">352 B</td><td class="n">62.45 ms</td><td class="n">38.98 ms</td><td class="n"><b>15.38 ms</b></td><td class="n"><b>2.53&times;</b></td></tr>
+          <tr><td><code>RigorousMIKE-V</code> DHKEM Encaps</td><td class="n">384 B</td><td class="n">74.64 ms</td><td class="n">51.51 ms</td><td class="n"><b>21.76 ms</b></td><td class="n"><b>2.37&times;</b></td></tr>
+          <tr><td><code>RigorousMIKE-V</code> DHKEM Decaps</td><td class="n">384 B</td><td class="n">65.14 ms</td><td class="n">43.96 ms</td><td class="n"><b>14.20 ms</b></td><td class="n"><b>3.10&times;</b></td></tr>
         </table>
-        <p class="sub"><b>Audit:</b> 74/74 machine-checked limb-bound assertions (<code>bounds.py</code>; peak 57/64 bits, post-REDC &le; 1.040p vs 2p ceiling), 1,650,000 exact-integer field stress tests (0 failures), 128/128 bit-exact exchanges vs <code>ref</code> and <code>broadwell</code>, ASan+UBSan clean, identical 52.97M-insn Fast-V Weil-chain PC trace. Note: MIKE-V's concrete security under July 2026 heuristic $p^{1/3}$ solvers (<code>ePrint 2026/1486</code>) remains open.</p>
-        <pre><code>git clone https://github.com/chai1any/mike-avx512-ifma &amp;&amp; cd mike-avx512-ifma/audit &amp;&amp; PCTRACE=0 ./run_audit.sh</code></pre>
+        <p class="sub"><b>Audit:</b> 79/79 machine-checked limb-bound checks on a hand-mirrored, SHA-256-pinned model of the <code>ifma.c</code> kernels (<code>bounds.py</code>; peak 57/64 bits, post-REDC &lt; 1.0401p vs 2p ceiling), about 1.65M (1,649,224) exact-integer field stress checks (0 failures), 128/128 bit-exact exchanges vs <code>ref</code> and <code>broadwell</code>, ASan+UBSan clean, identical 52.97M-insn Fast-V Weil-chain PC and gather-index traces (address hashes differ and are reported separately). Note: MIKE-V's concrete security under July 2026 heuristic $p^{1/3}$ solvers (<code>ePrint 2026/1486</code>) remains open.</p>
+        <pre><code>git clone https://github.com/chai1any/mike-avx512-ifma &amp;&amp; cd mike-avx512-ifma/audit &amp;&amp; PCTRACE=0 ./run_audit.sh   # clones https://github.com/tensor-MIKE/mike_c.git @ 6057473e; override with SOURCE=</code></pre>
       </details>
 
       <footer>

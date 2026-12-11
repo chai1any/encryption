@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Machine-checked limb-bound proof for src/ifma.c (AVX-512 IFMA, radix 2^52).
+"""Machine-checked limb-bound proof for a hand-written model of src/ifma.c (AVX-512 IFMA, radix 2^52).
 
-The functions below mirror ifma.c statement by statement (line numbers in comments refer to
-src/ifma.c).  They run over an abstract value `Iv` = closed integer interval [lo, hi].
+Scope: the functions below are a MANUAL mirror of the arithmetic kernels in ifma.c (line numbers
+in comments refer to src/ifma.c); they are not generated from the C, and the C is not parsed.
+Check C0 pins the SHA-256 of the mirrored ifma.c revision, so any kernel edit (or an unrelated
+--kernel) fails until the mirror is re-reviewed and MIRRORED_SHA256 updated.  Gather/scatter
+indices, object layout, the theta-to-Weil mapping, aliasing, the chain scheduler, scalar
+precomputation and the imported HIIP solver are outside this model; they are covered only by the
+separate C-level evidence (audit/stress.c, src/driver.c CHECK_CHAIN, exchanges/).  They run over an abstract value `Iv` = closed integer interval [lo, hi].
 With lo == hi the same code is an exact 64-bit model (used as a self-test of the mirror against
 Python big-integer arithmetic).  With lo < hi it is a sound worst-case analysis: every operation
 is monotone or handled conservatively, so the reported maxima bound every execution whose inputs
@@ -20,10 +25,15 @@ lemma  top = floor(value / B^(N-1))  which holds whenever limbs 0..N-2 are in [0
 
 Exit status 0 iff every obligation and every claimed inequality holds for both primes.
 """
+import argparse
+import hashlib
 import random
 import sys
+from pathlib import Path
 from fractions import Fraction
 
+# SHA-256 of the src/ifma.c revision that the functions below were checked against by hand.
+MIRRORED_SHA256 = "ccff186ff1b482b3ba0d4bb26f3fb244921cce4f6a1f7bef14170a00dacedcb2"
 M52 = (1 << 52) - 1
 U64 = 1 << 64
 I63 = 1 << 63
@@ -362,7 +372,10 @@ def prove(P):
     claim(val(P.to_simd) == (R * R * pow(P.R64, -1, p)) % p, "C1d  to_simd == R52^2/R64 mod p (canonical residue)")
     claim(val(P.to_sat64) == P.R64 % p, "C1e  to_sat64 == R64 mod p (canonical residue)")
     claim(all(d <= M52 for d in P.to_simd + P.to_sat64), "C1f  every conversion digit < 2^52")
-    claim(N * 52 >= P.NW * 64 - 63 and (N - 1) * 52 < P.NW * 64, "C1g  N limbs cover the 64-bit words; last limb starts inside the last word")
+    cover = all(sum(_pack_digit_exact(P, [((1 << b) >> (64 * w)) & (U64 - 1) for w in range(P.NW)], i) << (52 * i)
+                    for i in range(N)) == 1 << b for b in range(64 * P.NW))
+    claim(N * 52 >= P.NW * 64 and (N - 1) * 52 < P.NW * 64 and cover,
+          f"C1g  52N = {52*N} >= 64NW = {64*P.NW}; pack recovers every one of the {64*P.NW} bit positions; last limb starts inside the last word")
     nz = lambda c: sum(1 for d in c if d)
     print(f"        nonzero digits: to_simd {nz(P.to_simd)}, to_sat64 {nz(P.to_sat64)}")
 
@@ -390,10 +403,11 @@ def prove(P):
     full = lambda: [Iv(0, M52) for _ in range(N)]
     out, st = run_abstract(lambda: mul(P, full(), full()))
     claim(not st.violations, f"C2b  mul: all limbs <= 2^52-1 => no 64-bit wrap; max accumulator {st.max_unsigned:#x} ({st.max_unsigned.bit_length()} bits), {st.madd} vpmadd52")
-    mul_madd = st.madd
+    mul_madd, peaks = st.madd, {"mul": st.max_unsigned}
     out, st = run_abstract(lambda: square(P, full()))
     claim(not st.violations, f"C2c  square: same precondition => max accumulator {st.max_unsigned.bit_length()} bits ({st.max_unsigned:#x}), {st.madd} vpmadd52")
     sq_madd = st.madd
+    peaks["square"] = st.max_unsigned
     _, st = run_abstract(lambda: reduce_product(P, [Iv(0, U64 // 4) for _ in range(2 * N)]))
     claim(not st.violations, f"C2d  reduce_product alone: any columns <= 2^62 are safe; it issues {st.madd} vpmadd52 (= 2N, sparse form), generic REDC would need 2N^2 = {2*N*N}")
     red_madd = st.madd
@@ -402,9 +416,17 @@ def prove(P):
     for cname, cf in (("to_simd", P.to_simd), ("to_sat64", P.to_sat64)):
         _, st = run_abstract(lambda: convert(P, full(), cf))
         claim(not st.violations, f"C2f  convert({cname}): no wrap for any limbs < 2^52; max accumulator {st.max_unsigned.bit_length()} bits, {st.madd} vpmadd52")
-    # how many terms could a column take before wrapping (margin)
-    worst_col = 2 * N * M52 + (1 << 12)
-    claim(worst_col < U64, f"C2g  margin: worst mul column <= 2N*(2^52-1)+carry < 2^{worst_col.bit_length()}; 2^64 would need > {U64 // (M52 + 1)} terms")
+        peaks["convert(" + cname + ")"] = st.max_unsigned
+    # C2g is only a partial-product count (the 2N lo/hi products landing in one column, plus a carry);
+    # it ignores the reduction's TOP products and propagated carries, so it is NOT the column maximum.
+    # The complete-reduction maxima are the propagated interval peaks of C2b/C2c/C2f, checked in C2h.
+    pp_col = 2 * N * M52 + (1 << 12)
+    claim(pp_col < U64, f"C2g  partial-product count: one mul column receives <= 2N = {2*N} products < 2^52 (+carry) < 2^{pp_col.bit_length()}; "
+                        f"2^64 would need > {U64 // (M52 + 1)} such terms (hand estimate, excludes reduction terms)")
+    worst = max(peaks, key=peaks.get)
+    claim(all(v < U64 for v in peaks.values()),
+          f"C2h  propagated maxima of the complete product+reduction: {worst} peak {peaks[worst]:#x} ({peaks[worst].bit_length()} bits, "
+          f"exceeds the C2g count by {peaks[worst] - pp_col if peaks[worst] > pp_col else 0}) < 2^64")
 
     # ---- C3: value-level closure.  REDC(T) = (T + Q p)/R with 0 <= Q < R  =>  T/R <= out < T/R + p
     value_level(P)
@@ -530,9 +552,14 @@ def value_level(P):
                 state = "Rd"               # by C3c for either input state (constants hs/null are Rd)
             elif op == "store":
                 okc &= state in ("Rd", "Hd")
-        if name in ("dbl_iter body", "eval(dual=0)", "eval(dual=1)"):
+                # store_point -> unpack -> convert(to_sat64): leaves the vector state unchanged; the
+                # conversion of an Hd (< 64p) value is covered separately by C3i.
+        if name.startswith("codomain"):
+            okc &= state == "Hd"           # codomain sequences end in Hd before the conversion
+        else:
             okc &= state == "Rd"
-    claim(okc, "C3h  closure: every hadamard in dbl_iter/eval/codomain is applied to REDC outputs (<2p); every sequence returns a REDC output")
+    claim(okc, "C3h  closure: every hadamard in dbl_iter/eval/codomain is applied to REDC outputs (<2p); dbl_iter/eval end in Rd (<2p); "
+               "both codomain sequences end in Hd (<64p) at the store, whose conversion is C3i")
     # unpack after convert(to_sat64): input < 64p
     x_unpack = redc(H * val(P.to_sat64))
     claim(x_unpack < 2 * p, f"C3i  unpack: convert(x<64p) < p*(1+{float(x_unpack / p - 1):.3e}) < 2p, so ONE conditional subtraction canonicalizes")
@@ -571,7 +598,10 @@ def fp2_level(P):
     tr = top_of(P, int(max(xr, xrr)) + 1)
     (o, c), st2 = run_abstract(lambda: combine(P, elem(P, tr), elem(P, tr), -1, elem(P, tr)))
     ok2 = not st2.violations
-    claim(ok1 and ok2, f"C6a  combine(): signed lanes stay within int64 (min {min(st.min_signed, st2.min_signed)}, max {max(st.max_signed, st2.max_signed)})")
+    (o, c), st3 = run_abstract(lambda: combine(P, elem(P, tr), elem(P, tr), -1, None))   # re = rr - ii (minus NULL)
+    ok3 = not st3.violations
+    claim(ok1 and ok2 and ok3, f"C6a  combine(): all three call shapes (+,NULL) (-,NULL) (-,ii): signed lanes stay within int64 "
+                               f"(min {min(st.min_signed, st2.min_signed, st3.min_signed)}, max {max(st.max_signed, st2.max_signed, st3.max_signed)})")
     claim(s_bound < R and top_of(P, int(s_bound) + 1) <= M52, f"C6b  sa,sb = a+b+4p < {float(s_bound / p):.4f}p < B^N; top limb < 2^52")
     claim(s_bound * s_bound < p * R, f"C6c  cross = REDC(sa*sb) < p*(1+{float(xr / p - 1):.3e}) < 2p")
     re_lo = 4 * p - xrr                           # rr - ii + 4p > 4p - ii
@@ -594,10 +624,28 @@ def fp2_level(P):
         o, c = combine(P, conc(P, x), conc(P, y), -1, conc(P, z))
         e = x - y - z + 4 * p
         okc &= (val([d.lo for d in o]) == e and c.lo == 0) if 0 <= e else True
-    claim(okc, f"C6f  concrete combine() exact on {2*len(trip)} cases whenever the true value is >= 0")
+    claim(okc, f"C6f  concrete combine() exact on {2*len(trip)} cases (+,NULL) and (-,ii) whenever the true value is >= 0")
+    # explicit third shape: re = combine(rr, ii, -1, NULL) on REDC outputs (< 2p), against the integer reference
+    okr, nr = True, 0
+    rvals = [0, 1, p - 1, p, p + 1, 2 * p - 1, int(xrr)]
+    for x, y in [(x, y) for x in rvals for y in rvals] + [(rng.randrange(2 * p), rng.randrange(2 * p)) for _ in range(300)]:
+        fresh_stats()
+        try:
+            o, c = combine(P, conc(P, x), conc(P, y), -1, None)
+            okr &= val([d.lo for d in o]) == x - y + 4 * p and c.lo == 0
+        except Violation:
+            okr = False
+        nr += 1
+    claim(okr, f"C6g  combine(rr, ii, -1, NULL) (real component): == rr - ii + 4p exactly, top carry 0, on {nr} pairs of REDC outputs (< 2p)")
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--kernel", default=str(Path(__file__).resolve().parent.parent / "src" / "ifma.c"),
+                    help="kernel the model is claimed for; must be the mirrored revision (C0)")
+    kernel = Path(ap.parse_args().kernel)
+    h = hashlib.sha256(kernel.read_bytes()).hexdigest() if kernel.is_file() else "missing"
+    claim(h == MIRRORED_SHA256, f"C0   {kernel.name} sha256 {h[:16]}... == mirrored revision {MIRRORED_SHA256[:16]}... (model applies to this file only)")
     for P in PRIMES:
         prove(P)
     bad = [t for ok, t in CHECKS if not ok]

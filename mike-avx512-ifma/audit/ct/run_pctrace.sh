@@ -12,6 +12,9 @@ SEEDS=${SEEDS:-"940001 940002 940003 940004 940005 940006 940007 940008 940009"}
 XSEEDS=${XSEEDS:-"950001 950002 950003"}
 gcc -O2 -Wall -o pctrace pctrace.c
 mkdir -p ../results/pctrace
+rm -f ../results/pctrace/${TAG}chain-*.txt ../results/pctrace/${TAG}exchange-*.txt
+PIDS=../results/pctrace/${TAG}pids
+: > "$PIDS"
 for prime in fast conservative; do
     bin=$W/$prime-${TAG}ifma.bin
     python3 gen_table.py "$bin" "$W/$prime-${TAG}ifma.tab" "$W/$prime-${TAG}ifma.fn"
@@ -20,10 +23,12 @@ for prime in fast conservative; do
     for seed in $SEEDS; do
         nohup nice -n 10 taskset -c "$CPUS" ./pctrace "$W/$prime-${TAG}ifma.tab" "$W/$prime-${TAG}ifma.fn" "$chain" 2 -- \
             "$bin" "$seed" 0 "$W/pct-$prime-$seed.out" > "../results/pctrace/${TAG}chain-$prime-$seed.txt" 2>&1 &
+        echo $! >> "$PIDS"
     done
     for seed in $XSEEDS; do
         nohup nice -n 10 taskset -c "$CPUS" ./pctrace "$W/$prime-${TAG}ifma.tab" "$W/$prime-${TAG}ifma.fn" "$exch" 2 -- \
             "$bin" "$seed" 0 "$W/pct-$prime-$seed.out" > "../results/pctrace/${TAG}exchange-$prime-$seed.txt" 2>&1 &
+        echo $! >> "$PIDS"
     done
 done
-echo "launched; wait with: tail --pid=<pid> -f /dev/null   (pgrep -x pctrace)"
+echo "launched $(wc -l < "$PIDS") traces; PIDs in results/pctrace/${TAG}pids (wait with: tail --pid=<pid> -f /dev/null)"

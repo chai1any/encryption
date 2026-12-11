@@ -596,7 +596,7 @@ L 496 197
    <text style="font-size: 7px; font-family: 'DejaVu Serif'; text-anchor: start; fill: #cc1414" x="8" y="221.931562" transform="rotate(-0 8 221.931562)">Hot 4D chain   ·   4.42× faster than Broadwell</text>
   </g>
   <g id="text_58">
-   <text style="font-size: 7.3px; font-family: 'DejaVu Serif'; text-anchor: start; fill: #cc1414" x="277" y="53.962445" transform="rotate(-0 277 53.962445)">audit/bounds.py   ·   74/74 checks passed</text>
+   <text style="font-size: 7.3px; font-family: 'DejaVu Serif'; text-anchor: start; fill: #cc1414" x="277" y="53.962445" transform="rotate(-0 277 53.962445)">audit/bounds.py   ·   79/79 checks passed</text>
   </g>
   <g id="text_59">
    <text style="font-weight: 700; font-size: 7.15px; font-family: 'DejaVu Serif'; text-anchor: start; fill: #141414" x="277" y="208.922121" transform="rotate(-0 277 208.922121)">Post-REDC bounds (rounded)   ·   ceiling 2p</text>
