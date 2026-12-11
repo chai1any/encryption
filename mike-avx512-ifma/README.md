@@ -1,12 +1,12 @@
 <p align="center">
   <a href="https://encryption.red">
-    <img src="logo/encryption-red.svg" alt="ENCRYPTION.red" width="380" />
+    <img src="../logo/encryption-red.svg" alt="ENCRYPTION.red" width="380" />
   </a>
 </p>
 
 <p align="center">
   <a href="https://chony.si">
-    <img src="logo/chony-badge.png" alt="Chony Inc" height="22" align="absmiddle" />
+    <img src="../logo/chony-badge.png" alt="Chony Inc" height="22" align="absmiddle" />
   </a>
   &nbsp;A research by <a href="https://chony.si"><strong>Chony Inc</strong></a>
 </p>
@@ -21,7 +21,7 @@ A drop-in, constant-time, 8-way **AVX-512 IFMA** (`vpmadd52luq` / `vpmadd52huq`)
 
 - **Authors:** Chaitanya Mishra (`chaitanya@chony.si`) and Aditya Singh Bhandari (Mony) at [Chony](https://chony.si)
 - **Built with:** Tow, Fusion, and Dork
-- **Whitepaper:** [`paper/mike_ifma.pdf`](paper/mike_ifma.pdf)
+- **Monograph:** [`../paper/monograph.pdf`](../paper/monograph.pdf) ([encryption.red/monograph.pdf](https://encryption.red/monograph.pdf))
 - **License:** Dual-licensed under `MIT OR Apache-2.0`
 
 ## Measured Pinned-Core Benchmarks (AMD EPYC 9B45 Zen 5, Single Core)

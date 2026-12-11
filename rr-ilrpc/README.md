@@ -1,12 +1,12 @@
 <p align="center">
   <a href="https://encryption.red">
-    <img src="logo/encryption-red.svg" alt="ENCRYPTION.red" width="380" />
+    <img src="../logo/encryption-red.svg" alt="ENCRYPTION.red" width="380" />
   </a>
 </p>
 
 <p align="center">
   <a href="https://chony.si">
-    <img src="logo/chony-badge.png" alt="Chony Inc" height="22" align="absmiddle" />
+    <img src="../logo/chony-badge.png" alt="Chony Inc" height="22" align="absmiddle" />
   </a>
   &nbsp;A research by <a href="https://chony.si"><strong>Chony Inc</strong></a>
 </p>

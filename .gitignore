@@ -1,10 +1,11 @@
 build/
-results/
+mike-avx512-ifma/audit/results/
 node_modules/
 .cloudflare/
 .wrangler/
 *.o
 *.a
+*.so
 *.bin
 *.stress
 *.san

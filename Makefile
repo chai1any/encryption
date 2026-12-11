@@ -1,4 +1,4 @@
-.PHONY: all cli test bench san mike-bounds paper clean
+.PHONY: all cli test bench san mike-bounds paper og deploy clean
 
 all: cli
 
@@ -20,6 +20,13 @@ mike-bounds:
 
 paper:
 	typst compile --root . paper/monograph.typ paper/monograph.pdf
+	cp paper/monograph.pdf site/monograph.pdf
+
+og:
+	typst compile --root . --format png --ppi 72 paper/og.typ site/og.png
+
+deploy:
+	npm run deploy
 
 clean:
 	$(MAKE) -C rr-ilrpc clean
